@@ -41,6 +41,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
+      max-width: 100%;
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
@@ -56,21 +57,24 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: 100%;
       max-width: 600px;
+      height: 100%;
       margin: 0 auto;
+      overflow: hidden;
       background-color: var(--bg-base);
     }
 
     /* Header */
     .app-header {
       flex-shrink: 0;
+      width: 100%;
       background-color: var(--bg-card);
       border-bottom: 1px solid var(--border-color);
       padding: calc(12px + var(--safe-top)) 16px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      touch-action: none;
       z-index: 20;
     }
 
@@ -78,6 +82,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .app-icon {
@@ -118,6 +123,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
       cursor: pointer;
     }
 
@@ -132,6 +138,7 @@
       overflow: hidden;
       position: relative;
       width: 100%;
+      max-width: 100%;
     }
 
     .pages-track {
@@ -148,10 +155,13 @@
 
     .page-panel {
       width: 33.3333%;
+      max-width: 33.3333%;
       height: 100%;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       padding: 14px 14px 28px;
     }
 
@@ -171,15 +181,16 @@
       border: none;
       background: transparent;
       color: var(--text-sub);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 9px 8px;
+      padding: 9px 6px;
       border-radius: 8px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
+      min-width: 0;
       transition: background-color 0.15s, color 0.15s;
     }
 
@@ -196,7 +207,10 @@
     }
 
     .input-control, .select-control {
+      display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -204,6 +218,21 @@
       font-size: 14px;
       color: var(--text-main);
       outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .select-control {
+      padding-right: 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352606D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 16px;
+    }
+
+    input[type="date"].input-control {
+      min-height: 42px;
+      line-height: 1.2;
     }
 
     .input-control:focus, .select-control:focus {
@@ -249,6 +278,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
+      width: 100%;
     }
 
     .task-card.overdue {
@@ -421,7 +451,7 @@
       color: var(--text-sub);
     }
 
-    /* Weekly Calendar View (Non-sticky so Monday never overlaps!) */
+    /* Weekly Calendar View */
     .week-overview-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -471,6 +501,7 @@
       gap: 3px;
       cursor: pointer;
       color: var(--text-main);
+      min-width: 0;
     }
 
     .mini-day-btn.sat {
@@ -584,11 +615,13 @@
     /* Bottom Navigation Bar */
     .bottom-nav {
       flex-shrink: 0;
+      width: 100%;
       background-color: var(--bg-card);
       border-top: 1px solid var(--border-color);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       padding-bottom: var(--safe-bottom);
+      touch-action: none;
       z-index: 20;
     }
 
@@ -622,10 +655,16 @@
       border-radius: 0 0 3px 3px;
     }
 
-    /* Modal */
+    /* Modal (Strictly locked against horizontal drag/shift) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background-color: rgba(16, 24, 32, 0.45);
       display: none;
       align-items: flex-end;
@@ -642,6 +681,10 @@
       max-width: 600px;
       max-height: 90dvh;
       overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       background-color: var(--bg-card);
       border-radius: 18px 18px 0 0;
       padding: 18px 16px calc(20px + var(--safe-bottom));
@@ -668,11 +711,14 @@
       height: 30px;
       border-radius: 50%;
       font-size: 16px;
+      flex-shrink: 0;
       cursor: pointer;
     }
 
     .form-group {
       margin-bottom: 12px;
+      width: 100%;
+      min-width: 0;
     }
 
     .form-label {
@@ -685,8 +731,13 @@
 
     .form-row-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
+      width: 100%;
+    }
+
+    .form-row-2 > div {
+      min-width: 0;
     }
 
     .btn-submit {
@@ -826,7 +877,7 @@
 
   <!-- Add / Edit Modal -->
   <div class="modal-backdrop" id="taskModal">
-    <div class="modal-sheet">
+    <div class="modal-sheet" id="modalSheet">
       <div class="modal-header">
         <h2 id="modalTitle">就活タスクを追加</h2>
         <button type="button" class="close-btn" id="closeModalBtn">✕</button>
@@ -1144,7 +1195,10 @@
       document.getElementById('priorityInput').value = 'mid';
       document.getElementById('dueDateInput').value = presetDate || getTodayISO();
       document.getElementById('memoInput').value = '';
-      document.getElementById('taskModal').classList.add('open');
+      const modal = document.getElementById('taskModal');
+      const sheet = document.getElementById('modalSheet');
+      modal.classList.add('open');
+      sheet.scrollTop = 0;
     }
 
     function openEditModal(id) {
@@ -1158,10 +1212,14 @@
       document.getElementById('priorityInput').value = t.priority || 'mid';
       document.getElementById('dueDateInput').value = t.dueDate || '';
       document.getElementById('memoInput').value = t.memo || '';
-      document.getElementById('taskModal').classList.add('open');
+      const modal = document.getElementById('taskModal');
+      const sheet = document.getElementById('modalSheet');
+      modal.classList.add('open');
+      sheet.scrollTop = 0;
     }
 
     function closeModal() {
+      if (document.activeElement) document.activeElement.blur();
       document.getElementById('taskModal').classList.remove('open');
     }
 
@@ -1171,6 +1229,25 @@
     document.getElementById('taskModal').addEventListener('click', (e) => {
       if (e.target.id === 'taskModal') closeModal();
     });
+
+    // Block horizontal touch panning inside modal completely
+    const modalSheet = document.getElementById('modalSheet');
+    let modalStartX = 0;
+    let modalStartY = 0;
+    modalSheet.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        modalStartX = e.touches[0].clientX;
+        modalStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    modalSheet.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+      const dx = Math.abs(e.touches[0].clientX - modalStartX);
+      const dy = Math.abs(e.touches[0].clientY - modalStartY);
+      if (dx > dy) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     document.getElementById('taskForm').addEventListener('submit', (e) => {
       e.preventDefault();
