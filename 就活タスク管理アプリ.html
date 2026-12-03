@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>就活TaskNavi - 就活専用タスク管理</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans JP"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* iPhoneダブルタップズーム防止・セーフエリア対応・高コントラスト調整 */
+        html, body {
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #F1F5F9;
+            color: #0F172A;
+        }
+        button, input, select, textarea {
+            touch-action: manipulation;
+        }
+        .pb-safe-nav {
+            padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+        }
+        .bottom-nav-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .fab-safe {
+            bottom: calc(5.25rem + env(safe-area-inset-bottom));
+        }
+        /* 横スワイプ用のビューコンテナ */
+        .views-track {
+            display: flex;
+            width: 300%;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .views-track.is-dragging {
+            transition: none;
+        }
+        .view-pane {
+            width: 33.333333%;
+            flex-shrink: 0;
+        }
+        /* スクロールバー非表示（ミニカレンダー用） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-[#F1F5F9] text-[#0F172A] min-h-screen antialiased selection:bg-blue-600 selection:text-white overflow-x-hidden">
+
+    <!-- 固定トップヘッダー -->
+    <header class="sticky top-0 z-30 bg-white border-b-2 border-[#CBD5E1] shadow-sm">
+        <div class="max-w-3xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center text-white shadow-sm shrink-0">
+                    <i data-lucide="briefcase" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#0F172A] leading-tight">就活TaskNavi</h1>
+                    <p id="headerDateText" class="text-[11px] font-bold text-[#334155] leading-tight"></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- 未完了・完了バッジサマリー -->
+                <div class="hidden sm:flex items-center gap-2 bg-[#F1F5F9] px-3 py-1.5 rounded-xl border border-[#CBD5E1] text-xs font-bold text-[#0F172A]">
+                    <span>残り <strong id="headerActiveCount" class="text-blue-700 text-sm">0</strong> 件</span>
+                    <span class="text-[#94A3B8]">|</span>
+                    <span>完了 <strong id="headerCompletedCount" class="text-emerald-700 text-sm">0</strong> 件</span>
+                </div>
+
+                <!-- ヘッダー新規追加ボタン -->
+                <button type="button" id="headerAddBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>タスク追加</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ（横スワイプ対応コンテナ） -->
+    <div id="swipeContainer" class="w-full overflow-x-hidden pb-safe-nav">
+        <div id="viewsTrack" class="views-track">
+
+            <!-- ==========================================
+                 画面①：すべてのタスク（未完了タスク一覧）
+            =========================================== -->
+            <section id="viewAll" class="view-pane px-4 pt-4 sm:pt-6">
+                <div class="max-w-3xl mx-auto">
+                    
+                    <!-- 並び替えセグメントボタン（日付順 / 優先度順） -->
+                    <div class="bg-white p-1.5 rounded-2xl border-2 border-[#CBD5E1] shadow-sm mb-4">
+                        <div class="grid grid-cols-2 gap-1.5" role="tablist" aria-label="並び替え切替">
+                            <button type="button" data-sort="dueDateAsc" class="sort-segment-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all bg-blue-700 text-white shadow-sm">
+                                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                                <span>日付順（期限が近い順）</span>
+                            </button>
+                            <button type="button" data-sort="priorityDesc" class="sort-segment-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all bg-[#F1F5F9] text-[#1E293B] hover:bg-slate-200">
+                                <i data-lucide="flame" class="w-4 h-4"></i>
+                                <span>優先度順（高 → 低）</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 企業名・キーワード検索 ＆ カテゴリ絞り込み -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
+                        <div class="relative sm:col-span-7">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#334155]">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </div>
+                            <input type="text" id="searchInput" placeholder="企業名・タスク内容で検索..." 
+                                class="w-full pl-10 pr-9 py-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-semibold text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:border-blue-700">
+                            <button type="button" id="clearSearchBtn" aria-label="検索クリア" class="hidden absolute inset-y-0 right-0 pr-3 items-center text-[#334155] hover:text-[#0F172A]">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="relative sm:col-span-5">
+                            <select id="categoryFilterSelect" aria-label="カテゴリ絞り込み" class="w-full pl-3.5 pr-9 py-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A] focus:outline-none focus:border-blue-700 appearance-none">
+                                <option value="all">📂 すべてのカテゴリ</option>
+                                <option value="es">📝 ES・書類</option>
+                                <option value="interview">👔 面接</option>
+                                <option value="webtest">💻 WEBテスト</option>
+                                <option value="briefing">🏢 説明会</option>
+                                <option value="research">🔍 企業研究</option>
+                                <option value="other">📌 その他</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#0F172A]">
+                                <i data-lucide="chevron-down" class="w-4 h-4 stroke-[2.5]"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 件数表示バー -->
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <h2 class="text-sm font-extrabold text-[#0F172A] flex items-center gap-1.5">
+                            <i data-lucide="list-todo" class="w-4 h-4 text-blue-700"></i>
+                            <span>未完了の就活タスク</span>
+                        </h2>
+                        <span id="activeTaskCountBadge" class="px-2.5 py-0.5 bg-blue-100 text-blue-900 border border-blue-300 rounded-full text-xs font-extrabold">0件</span>
+                    </div>
+
+                    <!-- 未完了タスクリスト -->
+                    <div id="activeTaskList" class="space-y-3"></div>
+
+                    <!-- 未完了タスク空状態 -->
+                    <div id="activeEmptyState" class="hidden flex-col items-center justify-center text-center py-12 px-4 bg-white rounded-2xl border-2 border-[#CBD5E1]">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center mb-3 border border-blue-300">
+                            <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                        </div>
+                        <h3 id="activeEmptyTitle" class="text-base font-extrabold text-[#0F172A] mb-1">未完了のタスクはありません</h3>
+                        <p id="activeEmptyDesc" class="text-xs font-semibold text-[#334155] mb-4">右下の「＋」ボタンからES締切や面接予定を登録しましょう。</p>
+                        <button type="button" id="emptyAddBtn" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-sm">
+                            ＋ 新しいタスクを追加
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 画面②：1週間の日付別タスク（週間カレンダー）
+            =========================================== -->
+            <section id="viewWeek" class="view-pane px-4 pt-4 sm:pt-6">
+                <div class="max-w-3xl mx-auto">
+                    
+                    <!-- 週切り替えコントロール ＆ 7日間ミニカレンダー（上部固定） -->
+                    <div class="sticky top-14 sm:top-16 z-20 bg-[#F1F5F9] pt-1 pb-3 -mx-4 px-4">
+                        <div class="bg-white rounded-2xl border-2 border-[#CBD5E1] p-3 shadow-sm">
+                            <!-- 前週 / 期間 / 今週へ / 次週 -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <button type="button" id="prevWeekBtn" class="px-2.5 py-1.5 bg-[#F1F5F9] hover:bg-slate-200 active:bg-slate-300 text-[#0F172A] border border-[#CBD5E1] rounded-xl text-xs font-extrabold flex items-center gap-1 transition-colors">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                    <span>前週</span>
+                                </button>
+
+                                <div class="text-center">
+                                    <div id="weekRangeTitle" class="text-sm sm:text-base font-extrabold text-[#0F172A]"></div>
+                                    <button type="button" id="thisWeekBtn" class="mt-0.5 text-[11px] font-extrabold text-blue-700 hover:underline">
+                                        今週へ戻る
+                                    </button>
+                                </div>
+
+                                <button type="button" id="nextWeekBtn" class="px-2.5 py-1.5 bg-[#F1F5F9] hover:bg-slate-200 active:bg-slate-300 text-[#0F172A] border border-[#CBD5E1] rounded-xl text-xs font-extrabold flex items-center gap-1 transition-colors">
+                                    <span>次週</span>
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <!-- 7日間ミニカレンダー帯（月〜日） -->
+                            <div id="miniCalendarStrip" class="grid grid-cols-7 gap-1 sm:gap-1.5">
+                                <!-- JSで7日分のボタンを生成 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 月曜〜日曜の日付別セクション一覧 -->
+                    <div id="weekDaysContainer" class="space-y-4 mt-1">
+                        <!-- JSで7日分のカードセクションを生成 -->
+                    </div>
+
+                    <!-- 期限未設定のタスク案内 -->
+                    <div id="unscheduledSection" class="hidden mt-6 bg-white rounded-2xl border-2 border-[#CBD5E1] p-4">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#CBD5E1]">
+                            <h3 class="text-sm font-extrabold text-[#0F172A] flex items-center gap-1.5">
+                                <i data-lucide="help-circle" class="w-4 h-4 text-[#334155]"></i>
+                                <span>期限日未設定の未完了タスク</span>
+                            </h3>
+                            <span id="unscheduledCount" class="text-xs font-extrabold px-2 py-0.5 bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] rounded-full">0件</span>
+                        </div>
+                        <div id="unscheduledList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 画面③：達成済みタスク
+            =========================================== -->
+            <section id="viewCompleted" class="view-pane px-4 pt-4 sm:pt-6">
+                <div class="max-w-3xl mx-auto">
+                    
+                    <!-- 達成状況ヘッダーカード -->
+                    <div class="bg-white rounded-2xl border-2 border-[#CBD5E1] p-4 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="award" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-extrabold text-[#0F172A]">達成済みタスク</h2>
+                                <p class="text-xs font-bold text-[#334155]">
+                                    これまで完了したタスク：<strong id="completedTotalText" class="text-emerald-700 text-sm">0件</strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <button type="button" id="clearCompletedBtn" class="hidden items-center gap-1.5 px-3.5 py-2 bg-[#FEE2E2] hover:bg-red-200 text-[#B91C1C] border border-red-300 rounded-xl text-xs font-extrabold transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>すべて一括削除</span>
+                        </button>
+                    </div>
+
+                    <!-- 達成済みタスクリスト -->
+                    <div id="completedTaskList" class="space-y-3"></div>
+
+                    <!-- 達成済み空状態 -->
+                    <div id="completedEmptyState" class="hidden flex-col items-center justify-center text-center py-14 px-4 bg-white rounded-2xl border-2 border-[#CBD5E1]">
+                        <div class="w-14 h-14 rounded-2xl bg-[#F1F5F9] text-[#334155] flex items-center justify-center mb-3 border border-[#CBD5E1]">
+                            <i data-lucide="inbox" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-[#0F172A] mb-1">達成済みのタスクはまだありません</h3>
+                        <p class="text-xs font-semibold text-[#334155]">タスクのチェックボックスを押すと、ここに完了履歴として記録されます。</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- 右下フローティング追加ボタン（FAB） -->
+    <button type="button" id="fabAddBtn" aria-label="新規タスクを追加" class="fab-safe fixed right-4 sm:right-6 z-30 w-14 h-14 rounded-2xl bg-blue-700 hover:bg-blue-800 active:scale-95 text-white shadow-lg shadow-blue-900/30 border-2 border-blue-500 flex items-center justify-center transition-all">
+        <i data-lucide="plus" class="w-7 h-7 stroke-[2.75]"></i>
+    </button>
+
+    <!-- 下部固定ナビゲーションバー（ボトムメニュー欄） -->
+    <nav aria-label="メインメニュー" class="bottom-nav-safe fixed bottom-0 inset-x-0 z-30 bg-white border-t-2 border-[#CBD5E1] shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+        <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
+            <!-- タブ1：すべてのタスク -->
+            <button type="button" data-tab="0" class="nav-tab-btn relative flex flex-col items-center justify-center gap-1 text-blue-700 font-extrabold transition-colors">
+                <span class="nav-indicator absolute top-0 inset-x-4 h-1 bg-blue-700 rounded-b-full"></span>
+                <div class="relative">
+                    <i data-lucide="list-checks" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] leading-none">すべてのタスク</span>
+            </button>
+
+            <!-- タブ2：週間カレンダー -->
+            <button type="button" data-tab="1" class="nav-tab-btn relative flex flex-col items-center justify-center gap-1 text-[#475569] hover:text-[#0F172A] font-bold transition-colors">
+                <span class="nav-indicator hidden absolute top-0 inset-x-4 h-1 bg-blue-700 rounded-b-full"></span>
+                <div class="relative">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                </div>
+                <span class="text-[11px] leading-none">週間カレンダー</span>
+            </button>
+
+            <!-- タブ3：達成済み -->
+            <button type="button" data-tab="2" class="nav-tab-btn relative flex flex-col items-center justify-center gap-1 text-[#475569] hover:text-[#0F172A] font-bold transition-colors">
+                <span class="nav-indicator hidden absolute top-0 inset-x-4 h-1 bg-blue-700 rounded-b-full"></span>
+                <div class="relative">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    <span id="navCompletedBadge" class="hidden absolute -top-1.5 -right-3 px-1.5 py-0.2 bg-emerald-600 text-white text-[10px] font-extrabold rounded-full">0</span>
+                </div>
+                <span class="text-[11px] leading-none">達成済み</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         タスク登録・編集モーダル（就活特化フォーム）
+    =========================================== -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/70 backdrop-blur-xs">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border-2 border-[#CBD5E1] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- モーダルヘッダー -->
+            <div class="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#CBD5E1] bg-[#F8FAFC] shrink-0">
+                <h3 id="modalTitle" class="text-base sm:text-lg font-extrabold text-[#0F172A] flex items-center gap-2">
+                    <i data-lucide="briefcase" class="w-5 h-5 text-blue-700"></i>
+                    <span>就活タスクを登録</span>
+                </h3>
+                <button type="button" id="closeModalBtn" aria-label="閉じる" class="p-1.5 rounded-xl bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- モーダルフォーム本体 -->
+            <form id="taskForm" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="formTaskId">
+
+                <!-- 企業名 -->
+                <div>
+                    <label for="formCompanyInput" class="block text-xs font-extrabold text-[#0F172A] mb-1">
+                        企業名 <span class="text-[#B91C1C]">*</span>
+                    </label>
+                    <input type="text" id="formCompanyInput" required placeholder="例：〇〇株式会社 / 業界共通" 
+                        class="w-full px-3.5 py-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:border-blue-700">
+                </div>
+
+                <!-- タスク内容 ＋ クイック入力チップ -->
+                <div>
+                    <label for="formTitleInput" class="block text-xs font-extrabold text-[#0F172A] mb-1">
+                        タスク内容 <span class="text-[#B91C1C]">*</span>
+                    </label>
+                    <input type="text" id="formTitleInput" required placeholder="例：エントリーシート提出、一次面接" 
+                        class="w-full px-3.5 py-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:border-blue-700">
+                    
+                    <!-- よく使う就活タスクのクイック入力チップ -->
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" data-quick-title="ES提出" data-quick-cat="es" class="quick-chip px-2.5 py-1 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-lg text-[11px] font-bold transition-colors">＋ ES提出</button>
+                        <button type="button" data-quick-title="履歴書送付" data-quick-cat="es" class="quick-chip px-2.5 py-1 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-lg text-[11px] font-bold transition-colors">＋ 履歴書送付</button>
+                        <button type="button" data-quick-title="一次面接" data-quick-cat="interview" class="quick-chip px-2.5 py-1 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-lg text-[11px] font-bold transition-colors">＋ 一次面接</button>
+                        <button type="button" data-quick-title="最終面接" data-quick-cat="interview" class="quick-chip px-2.5 py-1 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-lg text-[11px] font-bold transition-colors">＋ 最終面接</button>
+                        <button type="button" data-quick-title="SPI受検" data-quick-cat="webtest" class="quick-chip px-2.5 py-1 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-lg text-[11px] font-bold transition-colors">＋ SPI受検</button>
+                        <button type="button" data-quick-title="Web説明会参加" data-quick-cat="briefing" class="quick-chip px-2.5 py-1 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-lg text-[11px] font-bold transition-colors">＋ Web説明会</button>
+                        <button type="button" data-quick-title="企業研究・志望動機作成" data-quick-cat="research" class="quick-chip px-2.5 py-1 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-lg text-[11px] font-bold transition-colors">＋ 企業研究</button>
+                    </div>
+                </div>
+
+                <!-- カテゴリ ＆ 優先度 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="formCategoryInput" class="block text-xs font-extrabold text-[#0F172A] mb-1">カテゴリ</label>
+                        <div class="relative">
+                            <select id="formCategoryInput" class="w-full pl-3.5 pr-8 py-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A] focus:outline-none focus:border-blue-700 appearance-none">
+                                <option value="es">📝 ES・書類</option>
+                                <option value="interview">👔 面接</option>
+                                <option value="webtest">💻 WEBテスト</option>
+                                <option value="briefing">🏢 説明会</option>
+                                <option value="research">🔍 企業研究</option>
+                                <option value="other">📌 その他</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-[#0F172A]">
+                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#0F172A] mb-1">優先度</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-priority-val="high" class="priority-radio-btn py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all bg-[#FEE2E2] text-[#B91C1C] border-[#B91C1C]">
+                                高
+                            </button>
+                            <button type="button" data-priority-val="medium" class="priority-radio-btn py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all bg-white text-[#334155] border-[#CBD5E1]">
+                                中
+                            </button>
+                            <button type="button" data-priority-val="low" class="priority-radio-btn py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all bg-white text-[#334155] border-[#CBD5E1]">
+                                低
+                            </button>
+                        </div>
+                        <input type="hidden" id="formPriorityInput" value="high">
+                    </div>
+                </div>
+
+                <!-- 期限日 ＋ ワンタップ日付ショートカット -->
+                <div>
+                    <label for="formDueDateInput" class="block text-xs font-extrabold text-[#0F172A] mb-1">期限日・日程</label>
+                    <input type="date" id="formDueDateInput" class="w-full px-3.5 py-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0F172A] focus:outline-none focus:border-blue-700">
+                    
+                    <div class="grid grid-cols-4 gap-1.5 mt-2">
+                        <button type="button" data-date-offset="0" class="date-quick-btn py-1.5 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] border border-[#CBD5E1] rounded-lg text-xs font-extrabold transition-colors">今日</button>
+                        <button type="button" data-date-offset="1" class="date-quick-btn py-1.5 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] border border-[#CBD5E1] rounded-lg text-xs font-extrabold transition-colors">明日</button>
+                        <button type="button" data-date-offset="3" class="date-quick-btn py-1.5 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] border border-[#CBD5E1] rounded-lg text-xs font-extrabold transition-colors">3日後</button>
+                        <button type="button" data-date-offset="7" class="date-quick-btn py-1.5 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] border border-[#CBD5E1] rounded-lg text-xs font-extrabold transition-colors">1週間後</button>
+                    </div>
+                </div>
+
+                <!-- メモ（マイページURL・持ち物・志望動機など） -->
+                <div>
+                    <label for="formNotesInput" class="block text-xs font-extrabold text-[#0F172A] mb-1">メモ（マイページURL・持ち物・志望動機など）</label>
+                    <textarea id="formNotesInput" rows="3" placeholder="例：マイページID、ZoomURL、400字ガクチカ要点など" 
+                        class="w-full px-3.5 py-2 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-medium text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:border-blue-700 resize-none"></textarea>
+                </div>
+
+                <!-- 保存・キャンセルボタン -->
+                <div class="flex items-center gap-2.5 pt-2">
+                    <button type="button" id="cancelModalBtn" class="flex-1 py-3 bg-[#F1F5F9] hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] rounded-xl text-sm font-extrabold transition-colors">
+                        キャンセル
+                    </button>
+                    <button type="submit" class="flex-[2] py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-sm font-extrabold shadow-md transition-colors">
+                        保存する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         確認ダイアログモーダル（alert/confirm代替）
+    =========================================== -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-sm rounded-2xl border-2 border-[#CBD5E1] shadow-2xl p-5">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-[#FEE2E2] text-[#B91C1C] border border-red-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirmTitle" class="text-base font-extrabold text-[#0F172A]">削除の確認</h3>
+            </div>
+            <p id="confirmMessage" class="text-sm font-semibold text-[#334155] mb-5 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" id="confirmCancelBtn" class="px-4 py-2.5 bg-[#F1F5F9] hover:bg-slate-200 text-[#0F172A] border border-[#CBD5E1] rounded-xl text-xs sm:text-sm font-extrabold">
+                    キャンセル
+                </button>
+                <button type="button" id="confirmOkBtn" class="px-4 py-2.5 bg-[#B91C1C] hover:bg-red-800 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-sm">
+                    削除する
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toastContainer" class="fixed top-16 inset-x-4 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * 就活TaskNavi - 高視認性・モバイルファースト就活タスク管理アプリ
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'shukatsu_tasknavi_v1';
+
+            // --- 高コントラスト優先度設定 ---
+            const PRIORITY_CONFIG = {
+                high: {
+                    label: '優先度：高',
+                    shortLabel: '高',
+                    weight: 3,
+                    badgeClass: 'bg-[#FEE2E2] text-[#B91C1C] border-2 border-[#EF4444]'
+                },
+                medium: {
+                    label: '優先度：中',
+                    shortLabel: '中',
+                    weight: 2,
+                    badgeClass: 'bg-[#FEF3C7] text-[#B45309] border-2 border-[#F59E0B]'
+                },
+                low: {
+                    label: '優先度：低',
+                    shortLabel: '低',
+                    weight: 1,
+                    badgeClass: 'bg-[#DBEAFE] text-[#1D4ED8] border-2 border-[#3B82F6]'
+                }
+            };
+
+            // --- 高コントラスト就活カテゴリ設定 ---
+            const CATEGORY_CONFIG = {
+                es: {
+                    label: 'ES・書類',
+                    icon: 'file-text',
+                    badgeClass: 'bg-[#E0E7FF] text-[#3730A3] border border-[#818CF8]'
+                },
+                interview: {
+                    label: '面接',
+                    icon: 'users',
+                    badgeClass: 'bg-[#FCE7F3] text-[#9D174D] border border-[#F472B6]'
+                },
+                webtest: {
+                    label: 'WEBテスト',
+                    icon: 'monitor',
+                    badgeClass: 'bg-[#F3E8FF] text-[#6B21A8] border border-[#C084FC]'
+                },
+                briefing: {
+                    label: '説明会',
+                    icon: 'building-2',
+                    badgeClass: 'bg-[#CCFBF1] text-[#115E59] border border-[#2DD4BF]'
+                },
+                research: {
+                    label: '企業研究',
+                    icon: 'search',
+                    badgeClass: 'bg-[#FFEDD5] text-[#9A3412] border border-[#FB923C]'
+                },
+                other: {
+                    label: 'その他',
+                    icon: 'tag',
+                    badgeClass: 'bg-[#E2E8F0] text-[#1E293B] border border-[#94A3B8]'
+                }
+            };
+
+            const WEEKDAY_NAMES = ['月', '火', '水', '木', '金', '土', '日'];
+
+            // --- アプリ状態 ---
+            let state = {
+                tasks: [],
+                activeTab: 0,           // 0: すべてのタスク, 1: 週間カレンダー, 2: 達成済み
+                sortBy: 'dueDateAsc',   // 'dueDateAsc' | 'priorityDesc'
+                categoryFilter: 'all',
+                searchQuery: '',
+                weekOffset: 0           // 0: 今週, -1: 前週, +1: 次週
+            };
+
+            let confirmCallback = null;
+
+            // --- DOM参照 ---
+            const els = {
+                headerDateText: document.getElementById('headerDateText'),
+                headerActiveCount: document.getElementById('headerActiveCount'),
+                headerCompletedCount: document.getElementById('headerCompletedCount'),
+                headerAddBtn: document.getElementById('headerAddBtn'),
+                fabAddBtn: document.getElementById('fabAddBtn'),
+                emptyAddBtn: document.getElementById('emptyAddBtn'),
+
+                // スワイプ＆タブ
+                swipeContainer: document.getElementById('swipeContainer'),
+                viewsTrack: document.getElementById('viewsTrack'),
+                navTabBtns: document.querySelectorAll('.nav-tab-btn'),
+                navCompletedBadge: document.getElementById('navCompletedBadge'),
+
+                // 画面①：すべてのタスク
+                sortSegmentBtns: document.querySelectorAll('.sort-segment-btn'),
+                searchInput: document.getElementById('searchInput'),
+                clearSearchBtn: document.getElementById('clearSearchBtn'),
+                categoryFilterSelect: document.getElementById('categoryFilterSelect'),
+                activeTaskCountBadge: document.getElementById('activeTaskCountBadge'),
+                activeTaskList: document.getElementById('activeTaskList'),
+                activeEmptyState: document.getElementById('activeEmptyState'),
+                activeEmptyTitle: document.getElementById('activeEmptyTitle'),
+                activeEmptyDesc: document.getElementById('activeEmptyDesc'),
+
+                // 画面②：週間カレンダー
+                prevWeekBtn: document.getElementById('prevWeekBtn'),
+                nextWeekBtn: document.getElementById('nextWeekBtn'),
+                thisWeekBtn: document.getElementById('thisWeekBtn'),
+                weekRangeTitle: document.getElementById('weekRangeTitle'),
+                miniCalendarStrip: document.getElementById('miniCalendarStrip'),
+                weekDaysContainer: document.getElementById('weekDaysContainer'),
+                unscheduledSection: document.getElementById('unscheduledSection'),
+                unscheduledCount: document.getElementById('unscheduledCount'),
+                unscheduledList: document.getElementById('unscheduledList'),
+
+                // 画面③：達成済み
+                completedTotalText: document.getElementById('completedTotalText'),
+                clearCompletedBtn: document.getElementById('clearCompletedBtn'),
+                completedTaskList: document.getElementById('completedTaskList'),
+                completedEmptyState: document.getElementById('completedEmptyState'),
+
+                // 登録・編集モーダル
+                taskModal: document.getElementById('taskModal'),
+                modalTitle: document.getElementById('modalTitle'),
+                taskForm: document.getElementById('taskForm'),
+                formTaskId: document.getElementById('formTaskId'),
+                formCompanyInput: document.getElementById('formCompanyInput'),
+                formTitleInput: document.getElementById('formTitleInput'),
+                formCategoryInput: document.getElementById('formCategoryInput'),
+                formPriorityInput: document.getElementById('formPriorityInput'),
+                priorityRadioBtns: document.querySelectorAll('.priority-radio-btn'),
+                formDueDateInput: document.getElementById('formDueDateInput'),
+                formNotesInput: document.getElementById('formNotesInput'),
+                closeModalBtn: document.getElementById('closeModalBtn'),
+                cancelModalBtn: document.getElementById('cancelModalBtn'),
+                quickChips: document.querySelectorAll('.quick-chip'),
+                dateQuickBtns: document.querySelectorAll('.date-quick-btn'),
+
+                // 確認モーダル
+                confirmModal: document.getElementById('confirmModal'),
+                confirmTitle: document.getElementById('confirmTitle'),
+                confirmMessage: document.getElementById('confirmMessage'),
+                confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+                confirmOkBtn: document.getElementById('confirmOkBtn'),
+
+                toastContainer: document.getElementById('toastContainer')
+            };
+
+            // --- 日付ユーティリティ ---
+            function formatDateISO(dateObj) {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dateObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function getTodayISO() {
+                return formatDateISO(new Date());
+            }
+
+            function addDaysISO(baseDate, days) {
+                const d = new Date(baseDate);
+                d.setDate(d.getDate() + days);
+                return formatDateISO(d);
+            }
+
+            function parseLocalDate(isoStr) {
+                const [y, m, d] = isoStr.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+
+            // 期限表示の生成（今日・明日・あと○日・期限切れをくっきり強調）
+            function getDueDateBadgeInfo(dueDateStr, isCompleted) {
+                if (!dueDateStr) {
+                    return {
+                        text: '期限未設定',
+                        className: 'bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1]'
+                    };
+                }
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const target = parseLocalDate(dueDateStr);
+                const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+
+                const m = target.getMonth() + 1;
+                const d = target.getDate();
+                const w = ['日', '月', '火', '水', '木', '金', '土'][target.getDay()];
+                const baseLabel = `${m}/${d}(${w})`;
+
+                if (isCompleted) {
+                    return {
+                        text: `期限: ${baseLabel}`,
+                        className: 'bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1]'
+                    };
+                }
+
+                if (diffDays < 0) {
+                    return {
+                        text: `⚠️ 期限切れ (${baseLabel}・${Math.abs(diffDays)}日超過)`,
+                        className: 'bg-[#B91C1C] text-white border border-[#7F1D1D] font-extrabold'
+                    };
+                }
+                if (diffDays === 0) {
+                    return {
+                        text: `🔥 今日締切 (${baseLabel})`,
+                        className: 'bg-[#FEF3C7] text-[#92400E] border-2 border-[#D97706] font-extrabold'
+                    };
+                }
+                if (diffDays === 1) {
+                    return {
+                        text: `⏰ 明日 (${baseLabel})`,
+                        className: 'bg-[#DBEAFE] text-[#1E40AF] border-2 border-[#2563EB] font-extrabold'
+                    };
+                }
+                if (diffDays <= 7) {
+                    return {
+                        text: `${baseLabel}（あと${diffDays}日）`,
+                        className: 'bg-[#F1F5F9] text-[#0F172A] border border-[#94A3B8] font-bold'
+                    };
+                }
+                return {
+                    text: `${baseLabel}（あと${diffDays}日）`,
+                    className: 'bg-[#F1F5F9] text-[#334155] border border-[#CBD5E1] font-bold'
+                };
+            }
+
+            // 指定オフセットの月曜〜日曜の7日間を取得
+            function getWeekDates(weekOffset) {
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                const dayOfWeek = now.getDay(); // 0(日)〜6(土)
+                const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+                
+                const monday = new Date(now);
+                monday.setDate(now.getDate() + diffToMonday + (weekOffset * 7));
+
+                const days = [];
+                for (let i = 0; i < 7; i++) {
+                    const current = new Date(monday);
+                    current.setDate(monday.getDate() + i);
+                    days.push({
+                        iso: formatDateISO(current),
+                        month: current.getMonth() + 1,
+                        day: current.getDate(),
+                        weekday: WEEKDAY_NAMES[i],
+                        isToday: formatDateISO(current) === getTodayISO(),
+                        isWeekend: i >= 5
+                    });
+                }
+                return days;
+            }
+
+            // HTMLエスケープ
+            function escapeHTML(str) {
+                if (!str) return '';
+                return str.replace(/[&<>"']/g, m => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            function generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+            }
+
+            // --- ストレージ管理 ---
+            function loadTasks() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        state.tasks = JSON.parse(raw);
+                    } else {
+                        // 初回起動時サンプル就活タスク3件
+                        const today = new Date();
+                        state.tasks = [
+                            {
+                                id: generateId(),
+                                company: '株式会社テックフロンティア',
+                                title: 'エントリーシート提出（ガクチカ400字）',
+                                category: 'es',
+                                priority: 'high',
+                                dueDate: addDaysISO(today, 1),
+                                notes: 'マイページからWeb提出。締切は17:00厳守！',
+                                completed: false,
+                                completedAt: null,
+                                createdAt: Date.now() - 30000
+                            },
+                            {
+                                id: generateId(),
+                                company: 'ネクストイノベーション株式会社',
+                                title: '一次面接（オンライン・30分）',
+                                category: 'interview',
+                                priority: 'high',
+                                dueDate: addDaysISO(today, 3),
+                                notes: 'Zoom URLは前日メール確認。逆質問を3つ用意しておく。',
+                                completed: false,
+                                completedAt: null,
+                                createdAt: Date.now() - 20000
+                            },
+                            {
+                                id: generateId(),
+                                company: 'グローバル商事株式会社',
+                                title: 'SPI Webテスト受検（言語・非言語・性格）',
+                                category: 'webtest',
+                                priority: 'medium',
+                                dueDate: addDaysISO(today, 5),
+                                notes: 'テストセンターではなく自宅受検型。電卓とメモ用紙を準備。',
+                                completed: false,
+                                completedAt: null,
+                                createdAt: Date.now() - 10000
+                            }
+                        ];
+                        saveTasks();
+                    }
+                } catch (e) {
+                    console.error('読込エラー:', e);
+                    state.tasks = [];
+                }
+            }
+
+            function saveTasks() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+                } catch (e) {
+                    console.error('保存エラー:', e);
+                    showToast('データの保存に失敗しました', 'error');
+                }
+            }
+
+            // --- CRUD操作 ---
+            function upsertTask(taskData) {
+                if (taskData.id) {
+                    const idx = state.tasks.findIndex(t => t.id === taskData.id);
+                    if (idx !== -1) {
+                        state.tasks[idx] = { ...state.tasks[idx], ...taskData };
+                        showToast('タスクを更新しました');
+                    }
+                } else {
+                    state.tasks.unshift({
+                        ...taskData,
+                        id: generateId(),
+                        completed: false,
+                        completedAt: null,
+                        createdAt: Date.now()
+                    });
+                    showToast('就活タスクを登録しました');
+                }
+                saveTasks();
+                renderAll();
+            }
+
+            function toggleTaskComplete(id) {
+                const task = state.tasks.find(t => t.id === id);
+                if (!task) return;
+                task.completed = !task.completed;
+                task.completedAt = task.completed ? Date.now() : null;
+                saveTasks();
+                renderAll();
+                if (task.completed) {
+                    showToast(`「${task.company}」のタスクを達成済みに移動しました`);
+                } else {
+                    showToast('タスクを未完了に戻しました');
+                }
+            }
+
+            function deleteTask(id) {
+                state.tasks = state.tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderAll();
+                showToast('タスクを削除しました');
+            }
+
+            function clearAllCompleted() {
+                state.tasks = state.tasks.filter(t => !t.completed);
+                saveTasks();
+                renderAll();
+                showToast('達成済みタスクを一括削除しました');
+            }
+
+            // --- タスクカードHTML生成 ---
+            function createTaskCardHTML(task, options = {}) {
+                const { compact = false, isCompletedView = false } = options;
+                const pConf = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.medium;
+                const cConf = CATEGORY_CONFIG[task.category] || CATEGORY_CONFIG.other;
+                const dueInfo = getDueDateBadgeInfo(task.dueDate, task.completed);
+
+                return `
+                    <article class="bg-white rounded-2xl border-2 border-[#CBD5E1] ${compact ? 'p-3' : 'p-3.5 sm:p-4'} shadow-xs transition-all">
+                        <div class="flex items-start gap-3">
+                            <!-- 大きくて押しやすいチェックボックス -->
+                            <button type="button" data-action="toggle" data-id="${task.id}" aria-label="${task.completed ? '未完了に戻す' : '達成済みにする'}"
+                                class="mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                    task.completed 
+                                        ? 'bg-emerald-600 border-emerald-700 text-white' 
+                                        : 'bg-white border-[#64748B] hover:border-blue-700 text-transparent'
+                                }">
+                                <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                            </button>
+
+                            <!-- タスク詳細 -->
+                            <div class="flex-1 min-w-0">
+                                <!-- 上段バッジ群：カテゴリ ＋ 優先度 -->
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${cConf.badgeClass}">
+                                        <i data-lucide="${cConf.icon}" class="w-3 h-3"></i>
+                                        <span>${cConf.label}</span>
+                                    </span>
+
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-extrabold ${pConf.badgeClass}">
+                                        ${pConf.label}
+                                    </span>
+                                </div>
+
+                                <!-- 企業名（最重要情報をくっきり強調） -->
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                    <span class="inline-block px-1.5 py-0.2 bg-[#0F172A] text-white text-[10px] font-extrabold rounded">企業</span>
+                                    <h4 class="text-sm sm:text-base font-extrabold truncate ${task.completed ? 'line-through text-[#475569]' : 'text-[#0F172A]'}">
+                                        ${escapeHTML(task.company)}
+                                    </h4>
+                                </div>
+
+                                <!-- タスク内容 -->
+                                <p class="text-sm font-bold leading-snug break-words mb-2 ${task.completed ? 'line-through text-[#475569]' : 'text-[#1E293B]'}">
+                                    ${escapeHTML(task.title)}
+                                </p>
+
+                                <!-- 期限日バッジ -->
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs ${dueInfo.className}">
+                                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                        <span>${dueInfo.text}</span>
+                                    </span>
+                                </div>
+
+                                <!-- メモ欄 -->
+                                ${task.notes ? `
+                                    <div class="mt-2 p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-xs font-semibold text-[#1E293B] whitespace-pre-line break-words">
+                                        ${escapeHTML(task.notes)}
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            <!-- 右端アクションボタン（編集・削除） -->
+                            <div class="flex flex-col sm:flex-row items-center gap-1 shrink-0">
+                                ${!isCompletedView ? `
+                                    <button type="button" data-action="edit" data-id="${task.id}" aria-label="編集"
+                                        class="p-2 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-800 border border-[#CBD5E1] rounded-xl transition-colors">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                                <button type="button" data-action="delete" data-id="${task.id}" aria-label="削除"
+                                    class="p-2 bg-[#F1F5F9] hover:bg-[#FEE2E2] text-[#0F172A] hover:text-[#B91C1C] border border-[#CBD5E1] rounded-xl transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }
+
+            // --- 画面描画統括 ---
+            function renderAll() {
+                updateHeaderAndNavCounts();
+                renderAllTasksView();
+                renderWeekCalendarView();
+                renderCompletedView();
+                lucide.createIcons();
+            }
+
+            function updateHeaderAndNavCounts() {
+                const activeCount = state.tasks.filter(t => !t.completed).length;
+                const completedCount = state.tasks.filter(t => t.completed).length;
+
+                els.headerActiveCount.textContent = activeCount;
+                els.headerCompletedCount.textContent = completedCount;
+                els.activeTaskCountBadge.textContent = `${activeCount}件`;
+                els.completedTotalText.textContent = `${completedCount}件`;
+
+                if (completedCount > 0) {
+                    els.navCompletedBadge.textContent = completedCount;
+                    els.navCompletedBadge.classList.remove('hidden');
+                    els.clearCompletedBtn.classList.remove('hidden');
+                    els.clearCompletedBtn.classList.add('inline-flex');
+                } else {
+                    els.navCompletedBadge.classList.add('hidden');
+                    els.clearCompletedBtn.classList.add('hidden');
+                    els.clearCompletedBtn.classList.remove('inline-flex');
+                }
+            }
+
+            // 画面①：すべてのタスク（未完了）描画
+            function renderAllTasksView() {
+                let list = state.tasks.filter(t => !t.completed);
+
+                // カテゴリ絞り込み
+                if (state.categoryFilter !== 'all') {
+                    list = list.filter(t => t.category === state.categoryFilter);
+                }
+
+                // キーワード検索（企業名・タスク名・メモ）
+                if (state.searchQuery) {
+                    const q = state.searchQuery.toLowerCase();
+                    list = list.filter(t =>
+                        t.company.toLowerCase().includes(q) ||
+                        t.title.toLowerCase().includes(q) ||
+                        (t.notes || '').toLowerCase().includes(q)
+                    );
+                }
+
+                // 並び替え
+                list.sort((a, b) => {
+                    if (state.sortBy === 'priorityDesc') {
+                        const pDiff = PRIORITY_CONFIG[b.priority].weight - PRIORITY_CONFIG[a.priority].weight;
+                        if (pDiff !== 0) return pDiff;
+                        // 同じ優先度なら期限が近い順
+                        if (!a.dueDate && !b.dueDate) return b.createdAt - a.createdAt;
+                        if (!a.dueDate) return 1;
+                        if (!b.dueDate) return -1;
+                        return a.dueDate.localeCompare(b.dueDate);
+                    } else {
+                        // 日付順（期限が近い順・期限なしは末尾）
+                        if (!a.dueDate && !b.dueDate) return b.createdAt - a.createdAt;
+                        if (!a.dueDate) return 1;
+                        if (!b.dueDate) return -1;
+                        const dDiff = a.dueDate.localeCompare(b.dueDate);
+                        if (dDiff !== 0) return dDiff;
+                        return PRIORITY_CONFIG[b.priority].weight - PRIORITY_CONFIG[a.priority].weight;
+                    }
+                });
+
+                els.activeTaskCountBadge.textContent = `${list.length}件`;
+
+                if (list.length === 0) {
+                    els.activeTaskList.innerHTML = '';
+                    els.activeEmptyState.classList.remove('hidden');
+                    els.activeEmptyState.classList.add('flex');
+
+                    if (state.tasks.filter(t => !t.completed).length > 0) {
+                        els.activeEmptyTitle.textContent = '条件に一致するタスクがありません';
+                        els.activeEmptyDesc.textContent = '検索キーワードやカテゴリの絞り込みを解除してください。';
+                    } else {
+                        els.activeEmptyTitle.textContent = '未完了のタスクはありません';
+                        els.activeEmptyDesc.textContent = '右下の「＋」ボタンからES締切や面接予定を登録しましょう。';
+                    }
+                } else {
+                    els.activeEmptyState.classList.add('hidden');
+                    els.activeEmptyState.classList.remove('flex');
+                    els.activeTaskList.innerHTML = list.map(t => createTaskCardHTML(t)).join('');
+                }
+            }
+
+            // 画面②：1週間の日付別タスク（週間カレンダー）描画
+            function renderWeekCalendarView() {
+                const weekDays = getWeekDates(state.weekOffset);
+                const first = weekDays[0];
+                const last = weekDays[6];
+
+                els.weekRangeTitle.textContent = `${first.month}/${first.day}(${first.weekday}) 〜 ${last.month}/${last.day}(${last.weekday})`;
+                els.thisWeekBtn.classList.toggle('invisible', state.weekOffset === 0);
+
+                // ミニカレンダー帯の生成
+                els.miniCalendarStrip.innerHTML = weekDays.map(day => {
+                    const dayTasks = state.tasks.filter(t => !t.completed && t.dueDate === day.iso);
+                    const count = dayTasks.length;
+
+                    let weekdayColor = 'text-[#334155]';
+                    if (day.weekday === '土') weekdayColor = 'text-blue-700';
+                    if (day.weekday === '日') weekdayColor = 'text-[#B91C1C]';
+
+                    return `
+                        <button type="button" data-scroll-day="${day.iso}"
+                            class="flex flex-col items-center py-2 px-1 rounded-xl border-2 transition-all ${
+                                day.isToday 
+                                    ? 'bg-blue-700 text-white border-blue-800 shadow-xs' 
+                                    : 'bg-[#F8FAFC] hover:bg-blue-50 text-[#0F172A] border-[#CBD5E1]'
+                            }">
+                            <span class="text-[10px] font-extrabold ${day.isToday ? 'text-blue-100' : weekdayColor}">${day.weekday}</span>
+                            <span class="text-sm font-extrabold my-0.5">${day.day}</span>
+                            <span class="min-w-[1.25rem] h-4 px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center ${
+                                count > 0 
+                                    ? (day.isToday ? 'bg-white text-blue-800' : 'bg-[#B91C1C] text-white') 
+                                    : (day.isToday ? 'bg-blue-600 text-blue-200' : 'bg-[#E2E8F0] text-[#475569]')
+                            }">
+                                ${count}
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+
+                // 各曜日の縦並びセクション生成
+                els.weekDaysContainer.innerHTML = weekDays.map(day => {
+                    const dayTasks = state.tasks
+                        .filter(t => !t.completed && t.dueDate === day.iso)
+                        .sort((a, b) => PRIORITY_CONFIG[b.priority].weight - PRIORITY_CONFIG[a.priority].weight);
+
+                    let weekdayBadgeColor = 'text-[#0F172A]';
+                    if (day.weekday === '土') weekdayBadgeColor = 'text-blue-700';
+                    if (day.weekday === '日') weekdayBadgeColor = 'text-[#B91C1C]';
+
+                    return `
+                        <div id="day-section-${day.iso}" class="bg-white rounded-2xl p-3.5 sm:p-4 transition-all ${
+                            day.isToday 
+                                ? 'border-[3px] border-blue-700 shadow-md ring-2 ring-blue-200' 
+                                : 'border-2 border-[#CBD5E1] shadow-xs'
+                        }">
+                            <!-- 日付ヘッダー -->
+                            <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 ${day.isToday ? 'border-blue-200' : 'border-[#E2E8F0]'}">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-base sm:text-lg font-extrabold ${weekdayBadgeColor}">
+                                        ${day.month}/${day.day}（${day.weekday}）
+                                    </span>
+                                    ${day.isToday ? `
+                                        <span class="px-2 py-0.5 bg-blue-700 text-white text-[11px] font-extrabold rounded-md tracking-wide">
+                                            TODAY
+                                        </span>
+                                    ` : ''}
+                                    <span class="text-xs font-extrabold text-[#334155]">
+                                        ${dayTasks.length > 0 ? `${dayTasks.length}件` : ''}
+                                    </span>
+                                </div>
+
+                                <!-- その日の日付セット済み追加ボタン -->
+                                <button type="button" data-add-date="${day.iso}"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#F1F5F9] hover:bg-blue-100 text-[#0F172A] hover:text-blue-900 border border-[#CBD5E1] rounded-xl text-xs font-extrabold transition-colors">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                                    <span>追加</span>
+                                </button>
+                            </div>
+
+                            <!-- その日のタスクリスト -->
+                            ${dayTasks.length > 0 ? `
+                                <div class="space-y-2.5">
+                                    ${dayTasks.map(t => createTaskCardHTML(t, { compact: true })).join('')}
+                                </div>
+                            ` : `
+                                <p class="text-xs font-bold text-[#475569] py-2 text-center bg-[#F8FAFC] rounded-xl border border-dashed border-[#CBD5E1]">
+                                    予定されているタスクはありません
+                                </p>
+                            `}
+                        </div>
+                    `;
+                }).join('');
+
+                // 期限未設定の未完了タスク表示
+                const unscheduledTasks = state.tasks.filter(t => !t.completed && !t.dueDate);
+                if (unscheduledTasks.length > 0) {
+                    els.unscheduledSection.classList.remove('hidden');
+                    els.unscheduledCount.textContent = `${unscheduledTasks.length}件`;
+                    els.unscheduledList.innerHTML = unscheduledTasks.map(t => createTaskCardHTML(t, { compact: true })).join('');
+                } else {
+                    els.unscheduledSection.classList.add('hidden');
+                }
+            }
+
+            // 画面③：達成済みタスク描画
+            function renderCompletedView() {
+                const completedList = state.tasks
+                    .filter(t => t.completed)
+                    .sort((a, b) => (b.completedAt || b.createdAt) - (a.completedAt || a.createdAt));
+
+                if (completedList.length === 0) {
+                    els.completedTaskList.innerHTML = '';
+                    els.completedEmptyState.classList.remove('hidden');
+                    els.completedEmptyState.classList.add('flex');
+                } else {
+                    els.completedEmptyState.classList.add('hidden');
+                    els.completedEmptyState.classList.remove('flex');
+                    els.completedTaskList.innerHTML = completedList.map(t => createTaskCardHTML(t, { isCompletedView: true })).join('');
+                }
+            }
+
+            // --- タブ切り替え＆横スワイプ制御 ---
+            function switchTab(index) {
+                const clamped = Math.max(0, Math.min(2, index));
+                state.activeTab = clamped;
+
+                // トラック位置更新
+                els.viewsTrack.classList.remove('is-dragging');
+                els.viewsTrack.style.transform = `translateX(-${clamped * 33.333333}%)`;
+
+                // 下部ナビゲーション見た目更新
+                els.navTabBtns.forEach((btn, idx) => {
+                    const indicator = btn.querySelector('.nav-indicator');
+                    if (idx === clamped) {
+                        btn.classList.remove('text-[#475569]', 'font-bold');
+                        btn.classList.add('text-blue-700', 'font-extrabold');
+                        indicator.classList.remove('hidden');
+                    } else {
+                        btn.classList.add('text-[#475569]', 'font-bold');
+                        btn.classList.remove('text-blue-700', 'font-extrabold');
+                        indicator.classList.add('hidden');
+                    }
+                });
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function initHorizontalSwipe() {
+                let startX = 0;
+                let startY = 0;
+                let currentDeltaX = 0;
+                let isHorizontalSwipe = null;
+
+                els.swipeContainer.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1) return;
+                    // モーダルが開いている時はスワイプ無効
+                    if (!els.taskModal.classList.contains('hidden') || !els.confirmModal.classList.contains('hidden')) return;
+
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                    currentDeltaX = 0;
+                    isHorizontalSwipe = null;
+                }, { passive: true });
+
+                els.swipeContainer.addEventListener('touchmove', (e) => {
+                    if (e.touches.length !== 1) return;
+                    if (!els.taskModal.classList.contains('hidden') || !els.confirmModal.classList.contains('hidden')) return;
+
+                    const dx = e.touches[0].clientX - startX;
+                    const dy = e.touches[0].clientY - startY;
+
+                    // 最初の動きで縦スクロールか横スワイプかを厳密に判定
+                    if (isHorizontalSwipe === null) {
+                        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+                            isHorizontalSwipe = Math.abs(dx) > Math.abs(dy) * 1.35;
+                            if (isHorizontalSwipe) {
+                                els.viewsTrack.classList.add('is-dragging');
+                            }
+                        }
+                    }
+
+                    if (isHorizontalSwipe) {
+                        // 端でのオーバースクロール抵抗
+                        if ((state.activeTab === 0 && dx > 0) || (state.activeTab === 2 && dx < 0)) {
+                            currentDeltaX = dx * 0.25;
+                        } else {
+                            currentDeltaX = dx;
+                        }
+                        const containerWidth = els.swipeContainer.offsetWidth;
+                        const basePercent = -state.activeTab * 33.333333;
+                        const dragPercent = (currentDeltaX / (containerWidth * 3)) * 100;
+                        els.viewsTrack.style.transform = `translateX(${basePercent + dragPercent}%)`;
+                    }
+                }, { passive: true });
+
+                els.swipeContainer.addEventListener('touchend', () => {
+                    if (!isHorizontalSwipe) return;
+                    els.viewsTrack.classList.remove('is-dragging');
+
+                    const threshold = 55; // スワイプ確定しきい値(px)
+                    if (currentDeltaX < -threshold && state.activeTab < 2) {
+                        switchTab(state.activeTab + 1);
+                    } else if (currentDeltaX > threshold && state.activeTab > 0) {
+                        switchTab(state.activeTab - 1);
+                    } else {
+                        switchTab(state.activeTab);
+                    }
+                    isHorizontalSwipe = null;
+                    currentDeltaX = 0;
+                }, { passive: true });
+            }
+
+            // --- モーダル制御 ---
+            function setModalPriorityUI(val) {
+                els.formPriorityInput.value = val;
+                els.priorityRadioBtns.forEach(btn => {
+                    const btnVal = btn.dataset.priorityVal;
+                    if (btnVal === val) {
+                        if (val === 'high') btn.className = 'priority-radio-btn py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all bg-[#FEE2E2] text-[#B91C1C] border-[#B91C1C] shadow-xs';
+                        if (val === 'medium') btn.className = 'priority-radio-btn py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all bg-[#FEF3C7] text-[#B45309] border-[#B45309] shadow-xs';
+                        if (val === 'low') btn.className = 'priority-radio-btn py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all bg-[#DBEAFE] text-[#1D4ED8] border-[#1D4ED8] shadow-xs';
+                    } else {
+                        btn.className = 'priority-radio-btn py-2.5 rounded-xl text-xs font-extrabold border-2 transition-all bg-white text-[#334155] border-[#CBD5E1] hover:bg-[#F1F5F9]';
+                    }
+                });
+            }
+
+            function openTaskModal({ task = null, presetDate = '' } = {}) {
+                if (task) {
+                    els.modalTitle.innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-blue-700"></i><span>就活タスクを編集</span>`;
+                    els.formTaskId.value = task.id;
+                    els.formCompanyInput.value = task.company;
+                    els.formTitleInput.value = task.title;
+                    els.formCategoryInput.value = task.category;
+                    setModalPriorityUI(task.priority);
+                    els.formDueDateInput.value = task.dueDate || '';
+                    els.formNotesInput.value = task.notes || '';
+                } else {
+                    els.modalTitle.innerHTML = `<i data-lucide="briefcase" class="w-5 h-5 text-blue-700"></i><span>就活タスクを登録</span>`;
+                    els.formTaskId.value = '';
+                    els.formCompanyInput.value = '';
+                    els.formTitleInput.value = '';
+                    els.formCategoryInput.value = 'es';
+                    setModalPriorityUI('high');
+                    els.formDueDateInput.value = presetDate || getTodayISO();
+                    els.formNotesInput.value = '';
+                }
+
+                els.taskModal.classList.remove('hidden');
+                els.taskModal.classList.add('flex');
+                lucide.createIcons();
+                setTimeout(() => els.formCompanyInput.focus(), 50);
+            }
+
+            function closeTaskModal() {
+                els.taskModal.classList.add('hidden');
+                els.taskModal.classList.remove('flex');
+            }
+
+            function openConfirmModal(title, message, onOk) {
+                els.confirmTitle.textContent = title;
+                els.confirmMessage.textContent = message;
+                confirmCallback = onOk;
+                els.confirmModal.classList.remove('hidden');
+                els.confirmModal.classList.add('flex');
+            }
+
+            function closeConfirmModal() {
+                els.confirmModal.classList.add('hidden');
+                els.confirmModal.classList.remove('flex');
+                confirmCallback = null;
+            }
+
+            function showToast(msg, type = 'success') {
+                const el = document.createElement('div');
+                const bg = type === 'error' ? 'bg-[#B91C1C]' : 'bg-[#0F172A]';
+                el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all duration-200 opacity-0 -translate-y-2`;
+                el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${escapeHTML(msg)}</span>`;
+                els.toastContainer.appendChild(el);
+                lucide.createIcons();
+
+                requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+                setTimeout(() => {
+                    el.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => el.remove(), 220);
+                }, 2200);
+            }
+
+            // --- イベント登録 ---
+            function bindEvents() {
+                // ヘッダー今日の日付
+                const now = new Date();
+                els.headerDateText.textContent = now.toLocaleDateString('ja-JP', {
+                    year: 'numeric', month: 'long', day: 'numeric', weekday: 'short'
+                });
+
+                // 下部ナビゲーションタップ
+                els.navTabBtns.forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(Number(btn.dataset.tab)));
+                });
+
+                // 横スワイプ初期化
+                initHorizontalSwipe();
+
+                // 新規追加ボタン群
+                [els.headerAddBtn, els.fabAddBtn, els.emptyAddBtn].forEach(btn => {
+                    if (btn) btn.addEventListener('click', () => openTaskModal());
+                });
+
+                // 並び替えセグメントボタン（日付順 / 優先度順）
+                els.sortSegmentBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.sortBy = btn.dataset.sort;
+                        els.sortSegmentBtns.forEach(b => {
+                            if (b === btn) {
+                                b.className = 'sort-segment-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all bg-blue-700 text-white shadow-sm';
+                            } else {
+                                b.className = 'sort-segment-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all bg-[#F1F5F9] text-[#1E293B] hover:bg-slate-200';
+                            }
+                        });
+                        renderAllTasksView();
+                        lucide.createIcons();
+                    });
+                });
+
+                // 検索入力
+                els.searchInput.addEventListener('input', (e) => {
+                    state.searchQuery = e.target.value.trim();
+                    els.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+                    els.clearSearchBtn.classList.toggle('flex', !!state.searchQuery);
+                    renderAllTasksView();
+                    lucide.createIcons();
+                });
+
+                els.clearSearchBtn.addEventListener('click', () => {
+                    els.searchInput.value = '';
+                    state.searchQuery = '';
+                    els.clearSearchBtn.classList.add('hidden');
+                    els.clearSearchBtn.classList.remove('flex');
+                    renderAllTasksView();
+                    lucide.createIcons();
+                });
+
+                // カテゴリ絞り込み
+                els.categoryFilterSelect.addEventListener('change', (e) => {
+                    state.categoryFilter = e.target.value;
+                    renderAllTasksView();
+                    lucide.createIcons();
+                });
+
+                // 週間カレンダー週送り
+                els.prevWeekBtn.addEventListener('click', () => {
+                    state.weekOffset -= 1;
+                    renderWeekCalendarView();
+                    lucide.createIcons();
+                });
+                els.nextWeekBtn.addEventListener('click', () => {
+                    state.weekOffset += 1;
+                    renderWeekCalendarView();
+                    lucide.createIcons();
+                });
+                els.thisWeekBtn.addEventListener('click', () => {
+                    state.weekOffset = 0;
+                    renderWeekCalendarView();
+                    lucide.createIcons();
+                });
+
+                // ミニカレンダー日付タップで該当セクションへスムーズスクロール＆ハイライト
+                els.miniCalendarStrip.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-scroll-day]');
+                    if (!btn) return;
+                    const iso = btn.dataset.scrollDay;
+                    const targetEl = document.getElementById(`day-section-${iso}`);
+                    if (targetEl) {
+                        const yOffset = -175;
+                        const y = targetEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                        window.scrollTo({ top: y, behavior: 'smooth' });
+                        targetEl.classList.add('ring-4', 'ring-amber-400');
+                        setTimeout(() => targetEl.classList.remove('ring-4', 'ring-amber-400'), 1100);
+                    }
+                });
+
+                // 週間カレンダー各日の「＋追加」ボタン
+                els.weekDaysContainer.addEventListener('click', (e) => {
+                    const addBtn = e.target.closest('button[data-add-date]');
+                    if (addBtn) {
+                        openTaskModal({ presetDate: addBtn.dataset.addDate });
+                    }
+                });
+
+                // タスクカード内の操作委譲（チェック完了・編集・削除）
+                document.body.addEventListener('click', (e) => {
+                    const actionBtn = e.target.closest('button[data-action]');
+                    if (!actionBtn) return;
+
+                    const action = actionBtn.dataset.action;
+                    const id = actionBtn.dataset.id;
+                    const task = state.tasks.find(t => t.id === id);
+                    if (!task) return;
+
+                    if (action === 'toggle') {
+                        toggleTaskComplete(id);
+                    } else if (action === 'edit') {
+                        openTaskModal({ task });
+                    } else if (action === 'delete') {
+                        openConfirmModal(
+                            'タスクの削除',
+                            `「${task.company} / ${task.title}」を削除しますか？`,
+                            () => deleteTask(id)
+                        );
+                    }
+                });
+
+                // 達成済み一括削除
+                els.clearCompletedBtn.addEventListener('click', () => {
+                    const count = state.tasks.filter(t => t.completed).length;
+                    openConfirmModal(
+                        '達成済みの一括削除',
+                        `達成済みのタスク（${count}件）をすべて削除しますか？`,
+                        clearAllCompleted
+                    );
+                });
+
+                // モーダル内優先度ボタン
+                els.priorityRadioBtns.forEach(btn => {
+                    btn.addEventListener('click', () => setModalPriorityUI(btn.dataset.priorityVal));
+                });
+
+                // モーダル内クイック入力チップ
+                els.quickChips.forEach(chip => {
+                    chip.addEventListener('click', () => {
+                        els.formTitleInput.value = chip.dataset.quickTitle;
+                        if (chip.dataset.quickCat) {
+                            els.formCategoryInput.value = chip.dataset.quickCat;
+                        }
+                    });
+                });
+
+                // モーダル内日付ショートカット（今日・明日・3日後・1週間後）
+                els.dateQuickBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const offset = Number(btn.dataset.dateOffset);
+                        els.formDueDateInput.value = addDaysISO(new Date(), offset);
+                    });
+                });
+
+                // フォーム送信
+                els.taskForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const company = els.formCompanyInput.value.trim();
+                    const title = els.formTitleInput.value.trim();
+                    if (!company || !title) return;
+
+                    upsertTask({
+                        id: els.formTaskId.value || null,
+                        company,
+                        title,
+                        category: els.formCategoryInput.value,
+                        priority: els.formPriorityInput.value,
+                        dueDate: els.formDueDateInput.value,
+                        notes: els.formNotesInput.value.trim()
+                    });
+                    closeTaskModal();
+                });
+
+                // モーダル閉じる処理
+                els.closeModalBtn.addEventListener('click', closeTaskModal);
+                els.cancelModalBtn.addEventListener('click', closeTaskModal);
+                els.taskModal.addEventListener('click', (e) => {
+                    if (e.target === els.taskModal) closeTaskModal();
+                });
+
+                els.confirmCancelBtn.addEventListener('click', closeConfirmModal);
+                els.confirmOkBtn.addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                    closeConfirmModal();
+                });
+                els.confirmModal.addEventListener('click', (e) => {
+                    if (e.target === els.confirmModal) closeConfirmModal();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeTaskModal();
+                        closeConfirmModal();
+                    }
+                });
+            }
+
+            // 初期化実行
+            loadTasks();
+            bindEvents();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
