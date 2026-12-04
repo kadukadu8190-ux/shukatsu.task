@@ -8,30 +8,56 @@
   <title>就活TaskNavi</title>
   <style>
     :root {
-      --bg-base: #F2F4F7;
+      --bg-base: #FFFFFF;
       --bg-card: #FFFFFF;
-      --bg-subtle: #E8ECF0;
-      --text-main: #1A222D;
-      --text-sub: #4A5568;
-      --text-muted: #718096;
-      --border-color: #D5DCE4;
-      --primary: #2F4858;
-      --primary-hover: #223542;
-      --primary-soft: #E6EDF2;
-      --sat-color: #356885;
-      --sat-bg: #EAF2F7;
-      --sun-color: #A34848;
-      --sun-bg: #F9ECEC;
-      --rank1-bg: #2F4858;
-      --rank1-text: #FFFFFF;
-      --rank2-bg: #4A6B7C;
-      --rank2-text: #FFFFFF;
-      --rank3-bg: #D9E4EC;
-      --rank3-text: #243B4A;
-      --rank-other-bg: #EDF1F5;
-      --rank-other-text: #4A5568;
-      --overdue-text: #A33B3B;
+      --bg-subtle: #F4F6F9;
+      --bg-muted: #EBF0F5;
+      --text-main: #18202C;
+      --text-sub: #475569;
+      --text-muted: #788699;
+      --border-color: #DCE3EC;
+      --primary: #2B547E;
+      --primary-hover: #1E3E5E;
+      --primary-soft: #EBF3FA;
+
+      /* Calendar Weekend Colors */
+      --sat-color: #2B6CB0;
+      --sat-bg: #EBF4FC;
+      --sun-color: #C53030;
+      --sun-bg: #FDF0F0;
+
+      /* Priority Number Colors (#1 - #5+) */
+      --p1-bg: #C53030;
+      --p1-text: #FFFFFF;
+      --p1-soft: #FDECEC;
+      --p1-border: #F5BABA;
+
+      --p2-bg: #C05621;
+      --p2-text: #FFFFFF;
+      --p2-soft: #FEF3EB;
+      --p2-border: #F6CEB4;
+
+      --p3-bg: #2B6CB0;
+      --p3-text: #FFFFFF;
+      --p3-soft: #EBF4FC;
+      --p3-border: #BBD8F4;
+
+      --p4-bg: #2F855A;
+      --p4-text: #FFFFFF;
+      --p4-soft: #EBF7F0;
+      --p4-border: #B8E2C8;
+
+      --p5-bg: #5A67D8;
+      --p5-text: #FFFFFF;
+      --p5-soft: #EEF0FC;
+      --p5-border: #C5CCF5;
+
+      --p-none-bg: #EDF2F7;
+      --p-none-text: #4A5568;
+
+      --overdue-text: #C53030;
       --overdue-bg: #FDF0F0;
+
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -66,74 +92,7 @@
       margin: 0 auto;
       overflow: hidden;
       background-color: var(--bg-base);
-    }
-
-    /* Header */
-    .app-header {
-      flex-shrink: 0;
-      width: 100%;
-      background-color: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-      padding: calc(12px + var(--safe-top)) 16px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      touch-action: none;
-      z-index: 20;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .app-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background-color: var(--primary);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .app-title-group h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.2;
-    }
-
-    .app-title-group p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-sub);
-      font-weight: 500;
-    }
-
-    .btn-add-main {
-      background-color: var(--primary);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .btn-add-main:active {
-      background-color: var(--primary-hover);
-      transform: scale(0.98);
+      padding-top: var(--safe-top);
     }
 
     /* Swipeable Pages Viewport */
@@ -143,6 +102,7 @@
       position: relative;
       width: 100%;
       max-width: 100%;
+      background-color: var(--bg-base);
     }
 
     .pages-track {
@@ -166,6 +126,7 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       touch-action: pan-y;
+      background-color: var(--bg-base);
       padding: 14px 14px 32px;
     }
 
@@ -174,7 +135,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background-color: var(--bg-card);
+      background-color: var(--bg-subtle);
       padding: 5px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
@@ -214,7 +175,7 @@
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      background-color: var(--bg-card);
+      background-color: var(--bg-subtle);
       border: 1px solid var(--border-color);
       border-radius: 10px;
       padding: 10px 12px;
@@ -227,7 +188,7 @@
 
     .select-control {
       padding-right: 32px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234A5568' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 10px center;
       background-size: 16px;
@@ -239,6 +200,7 @@
     }
 
     .input-control:focus, .select-control:focus {
+      background-color: #FFFFFF;
       border-color: var(--primary);
     }
 
@@ -246,27 +208,50 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
       padding: 0 2px;
     }
 
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .section-title {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 14.5px;
+      font-weight: 800;
       color: var(--text-main);
     }
 
     .count-badge {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background-color: var(--primary-soft);
       color: var(--primary);
       font-size: 12px;
-      font-weight: 700;
-      padding: 2px 10px;
+      font-weight: 800;
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
-    /* Task Cards - Clean, High-Readability Hierarchy */
+    .btn-add-inline {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-add-inline:active {
+      background-color: var(--primary-hover);
+      transform: scale(0.98);
+    }
+
+    /* Task Cards on Pure White Background */
     .task-list {
       display: flex;
       flex-direction: column;
@@ -274,19 +259,21 @@
     }
 
     .task-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-color);
       border-radius: 14px;
-      padding: 14px;
+      padding: 13px 14px;
       display: flex;
       align-items: flex-start;
       gap: 12px;
       width: 100%;
     }
 
-    .task-card.overdue {
-      border-left: 4px solid var(--overdue-text);
-    }
+    .task-card.p-accent-1 { border-left: 5px solid var(--p1-bg); }
+    .task-card.p-accent-2 { border-left: 5px solid var(--p2-bg); }
+    .task-card.p-accent-3 { border-left: 5px solid var(--p3-bg); }
+    .task-card.p-accent-4 { border-left: 5px solid var(--p4-bg); }
+    .task-card.p-accent-5 { border-left: 5px solid var(--p5-bg); }
 
     .task-left-col {
       display: flex;
@@ -301,13 +288,13 @@
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      border: 2px solid #9AA8B6;
+      border: 2px solid #94A3B8;
       background-color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -317,37 +304,27 @@
       color: #FFFFFF;
     }
 
+    /* Color-coded Priority Number Badges */
     .prio-num-badge {
-      min-width: 28px;
-      height: 24px;
-      padding: 0 6px;
-      border-radius: 7px;
-      font-size: 12px;
+      min-width: 32px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 8px;
+      font-size: 13px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      letter-spacing: -0.02em;
     }
 
-    .prio-rank-1 {
-      background-color: var(--rank1-bg);
-      color: var(--rank1-text);
-    }
-
-    .prio-rank-2 {
-      background-color: var(--rank2-bg);
-      color: var(--rank2-text);
-    }
-
-    .prio-rank-3 {
-      background-color: var(--rank3-bg);
-      color: var(--rank3-text);
-    }
-
-    .prio-rank-other {
-      background-color: var(--rank-other-bg);
-      color: var(--rank-other-text);
+    .prio-rank-1 { background-color: var(--p1-bg); color: var(--p1-text); }
+    .prio-rank-2 { background-color: var(--p2-bg); color: var(--p2-text); }
+    .prio-rank-3 { background-color: var(--p3-bg); color: var(--p3-text); }
+    .prio-rank-4 { background-color: var(--p4-bg); color: var(--p4-text); }
+    .prio-rank-5 { background-color: var(--p5-bg); color: var(--p5-text); }
+    .prio-rank-none {
+      background-color: var(--p-none-bg);
+      color: var(--p-none-text);
       border: 1px solid var(--border-color);
     }
 
@@ -358,9 +335,9 @@
 
     /* Prominent Company Name */
     .task-company-name {
-      font-size: 17px;
+      font-size: 17.5px;
       font-weight: 800;
-      color: var(--primary);
+      color: var(--text-main);
       line-height: 1.3;
       margin: 0 0 4px;
       word-break: break-word;
@@ -374,7 +351,7 @@
     .task-title {
       font-size: 14.5px;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--text-sub);
       line-height: 1.45;
       margin: 0 0 8px;
       word-break: break-word;
@@ -392,21 +369,29 @@
       gap: 6px;
     }
 
+    /* Category Colored Pills */
     .badge-cat {
-      background-color: var(--bg-subtle);
-      color: var(--text-sub);
       font-size: 11.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
     }
+
+    .badge-cat.cat-es { background-color: #EBF4FC; color: #2B6CB0; }
+    .badge-cat.cat-interview { background-color: #FDECEC; color: #C53030; }
+    .badge-cat.cat-test { background-color: #FEF3EB; color: #C05621; }
+    .badge-cat.cat-briefing { background-color: #EBF7F0; color: #2F855A; }
+    .badge-cat.cat-research { background-color: #EEF0FC; color: #4C51BF; }
+    .badge-cat.cat-other { background-color: #EDF2F7; color: #4A5568; }
 
     .due-pill {
       font-size: 12px;
       font-weight: 700;
       color: var(--text-sub);
-      background-color: var(--bg-base);
-      padding: 3px 8px;
+      background-color: var(--bg-subtle);
+      padding: 3px 9px;
       border-radius: 6px;
     }
 
@@ -416,8 +401,8 @@
     }
 
     .due-pill.today {
-      color: var(--primary);
-      background-color: var(--primary-soft);
+      color: #FFFFFF;
+      background-color: var(--primary);
     }
 
     .task-memo {
@@ -425,8 +410,8 @@
       font-size: 12.5px;
       line-height: 1.45;
       color: var(--text-sub);
-      background-color: var(--bg-base);
-      padding: 7px 9px;
+      background-color: var(--bg-subtle);
+      padding: 7px 10px;
       border-radius: 8px;
       white-space: pre-wrap;
       word-break: break-word;
@@ -441,7 +426,7 @@
 
     .icon-btn {
       border: 1px solid var(--border-color);
-      background-color: var(--bg-base);
+      background-color: #FFFFFF;
       color: var(--text-sub);
       border-radius: 7px;
       padding: 5px 9px;
@@ -452,28 +437,17 @@
 
     .icon-btn.danger {
       color: var(--overdue-text);
+      border-color: #F3D1D1;
+      background-color: #FFF9F9;
     }
 
     /* Empty State */
     .empty-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
       border-radius: 14px;
       padding: 32px 16px;
       text-align: center;
-    }
-
-    .empty-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: var(--primary-soft);
-      color: var(--primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      margin-bottom: 10px;
     }
 
     .empty-card h3 {
@@ -490,8 +464,8 @@
 
     /* Weekly Calendar View */
     .week-overview-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-color);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 14px;
@@ -505,7 +479,7 @@
     }
 
     .week-nav-btn {
-      background-color: var(--bg-base);
+      background-color: var(--bg-subtle);
       border: 1px solid var(--border-color);
       color: var(--text-main);
       border-radius: 8px;
@@ -517,7 +491,7 @@
 
     .week-range-label {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-main);
     }
 
@@ -529,7 +503,7 @@
 
     .mini-day-btn {
       border: 1px solid var(--border-color);
-      background-color: var(--bg-base);
+      background-color: var(--bg-subtle);
       border-radius: 9px;
       padding: 6px 2px;
       display: flex;
@@ -544,11 +518,13 @@
     .mini-day-btn.sat {
       color: var(--sat-color);
       background-color: var(--sat-bg);
+      border-color: #C6DFF5;
     }
 
     .mini-day-btn.sun {
       color: var(--sun-color);
       background-color: var(--sun-bg);
+      border-color: #F5CACA;
     }
 
     .mini-day-btn.today {
@@ -564,23 +540,23 @@
 
     .mini-num {
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .mini-count {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       min-width: 16px;
       height: 16px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background-color: rgba(0, 0, 0, 0.07);
+      background-color: rgba(0, 0, 0, 0.08);
     }
 
     .mini-day-btn.today .mini-count {
-      background-color: rgba(255, 255, 255, 0.22);
+      background-color: rgba(255, 255, 255, 0.25);
       color: #FFFFFF;
     }
 
@@ -591,8 +567,8 @@
     }
 
     .day-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-color);
       border-radius: 14px;
       padding: 12px;
     }
@@ -613,7 +589,7 @@
       align-items: center;
       gap: 7px;
       font-size: 14.5px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .day-card-title.sat { color: var(--sat-color); }
@@ -623,15 +599,15 @@
       background-color: var(--primary);
       color: #FFFFFF;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
     }
 
     .day-add-btn {
-      background-color: var(--bg-base);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
+      background-color: var(--primary-soft);
+      border: 1px solid #C5D9EC;
+      color: var(--primary);
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 12px;
@@ -641,19 +617,19 @@
 
     .day-empty-slot {
       border: 1px dashed var(--border-color);
-      background-color: var(--bg-base);
+      background-color: var(--bg-subtle);
       border-radius: 9px;
       padding: 11px;
       text-align: center;
       font-size: 12.5px;
-      color: var(--text-sub);
+      color: var(--text-muted);
     }
 
     /* Bottom Navigation Bar */
     .bottom-nav {
       flex-shrink: 0;
       width: 100%;
-      background-color: var(--bg-card);
+      background-color: #FFFFFF;
       border-top: 1px solid var(--border-color);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -679,7 +655,7 @@
 
     .nav-item.active {
       color: var(--primary);
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .nav-item.active::before {
@@ -702,7 +678,7 @@
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: none;
-      background-color: rgba(16, 24, 32, 0.45);
+      background-color: rgba(15, 23, 42, 0.45);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -722,7 +698,7 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
       touch-action: pan-y;
-      background-color: var(--bg-card);
+      background-color: #FFFFFF;
       border-radius: 18px 18px 0 0;
       padding: 18px 16px calc(20px + var(--safe-bottom));
     }
@@ -737,12 +713,12 @@
     .modal-header h2 {
       margin: 0;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .close-btn {
       border: none;
-      background-color: var(--bg-base);
+      background-color: var(--bg-subtle);
       color: var(--text-sub);
       width: 30px;
       height: 30px;
@@ -777,31 +753,37 @@
       min-width: 0;
     }
 
-    /* Priority Number Quick Picker */
+    /* Color-Coded Priority Number Quick Picker */
     .prio-quick-row {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .prio-chip {
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 0;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       text-align: center;
       cursor: pointer;
+      transition: transform 0.1s;
     }
 
-    .prio-chip.selected {
-      background-color: var(--primary);
-      border-color: var(--primary);
-      color: #FFFFFF;
-    }
+    .prio-chip[data-num="1"] { background-color: var(--p1-soft); color: var(--p1-bg); border: 1.5px solid var(--p1-border); }
+    .prio-chip[data-num="2"] { background-color: var(--p2-soft); color: var(--p2-bg); border: 1.5px solid var(--p2-border); }
+    .prio-chip[data-num="3"] { background-color: var(--p3-soft); color: var(--p3-bg); border: 1.5px solid var(--p3-border); }
+    .prio-chip[data-num="4"] { background-color: var(--p4-soft); color: var(--p4-bg); border: 1.5px solid var(--p4-border); }
+    .prio-chip[data-num="5"] { background-color: var(--p5-soft); color: var(--p5-bg); border: 1.5px solid var(--p5-border); }
+    .prio-chip[data-num=""]  { background-color: var(--bg-subtle); color: var(--text-sub); border: 1.5px solid var(--border-color); }
+
+    .prio-chip[data-num="1"].selected { background-color: var(--p1-bg); color: #FFFFFF; border-color: var(--p1-bg); }
+    .prio-chip[data-num="2"].selected { background-color: var(--p2-bg); color: #FFFFFF; border-color: var(--p2-bg); }
+    .prio-chip[data-num="3"].selected { background-color: var(--p3-bg); color: #FFFFFF; border-color: var(--p3-bg); }
+    .prio-chip[data-num="4"].selected { background-color: var(--p4-bg); color: #FFFFFF; border-color: var(--p4-bg); }
+    .prio-chip[data-num="5"].selected { background-color: var(--p5-bg); color: #FFFFFF; border-color: var(--p5-bg); }
+    .prio-chip[data-num=""].selected  { background-color: var(--text-sub); color: #FFFFFF; border-color: var(--text-sub); }
 
     .btn-submit {
       width: 100%;
@@ -819,7 +801,7 @@
     .btn-clear-all {
       background-color: var(--overdue-bg);
       color: var(--overdue-text);
-      border: 1px solid #EBCACA;
+      border: 1px solid #F3D1D1;
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 12px;
@@ -830,24 +812,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
-    <header class="app-header">
-      <div class="header-left">
-        <div class="app-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-          </svg>
-        </div>
-        <div class="app-title-group">
-          <h1>就活TaskNavi</h1>
-          <p id="headerDateText"></p>
-        </div>
-      </div>
-      <button type="button" class="btn-add-main" id="openAddModalBtn">＋ タスク追加</button>
-    </header>
-
-    <!-- Swipeable 3-Tab Container -->
+    <!-- Swipeable 3-Tab Container (Top Header Removed) -->
     <main class="pages-viewport" id="pagesViewport">
       <div class="pages-track" id="pagesTrack">
         <!-- Tab 0: All Tasks -->
@@ -871,8 +836,11 @@
           </div>
 
           <div class="section-header-row">
-            <span class="section-title">未完了の就活タスク</span>
-            <span class="count-badge" id="activeCountBadge">0件</span>
+            <div class="section-title-wrap">
+              <span class="section-title">未完了タスク</span>
+              <span class="count-badge" id="activeCountBadge">0件</span>
+            </div>
+            <button type="button" class="btn-add-inline" id="openAddModalBtn">＋ 追加</button>
           </div>
 
           <div id="allTasksContainer"></div>
@@ -895,11 +863,11 @@
         <!-- Tab 2: Completed Tasks -->
         <section class="page-panel" id="panelDone">
           <div class="section-header-row">
-            <span class="section-title">達成済みタスク履歴</span>
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div class="section-title-wrap">
+              <span class="section-title">達成済みタスク</span>
               <span class="count-badge" id="doneCountBadge">0件</span>
-              <button type="button" class="btn-clear-all" id="clearDoneBtn" style="display:none;">一括削除</button>
             </div>
+            <button type="button" class="btn-clear-all" id="clearDoneBtn" style="display:none;">一括削除</button>
           </div>
           <div id="doneTasksContainer"></div>
         </section>
@@ -942,7 +910,7 @@
   <div class="modal-backdrop" id="taskModal">
     <div class="modal-sheet" id="modalSheet">
       <div class="modal-header">
-        <h2 id="modalTitle">就活タスクを追加</h2>
+        <h2 id="modalTitle">タスクを追加</h2>
         <button type="button" class="close-btn" id="closeModalBtn">✕</button>
       </div>
       <form id="taskForm">
@@ -1053,12 +1021,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     }
 
-    function updateHeaderDate() {
-      const now = new Date();
-      const label = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日(${DOW_LABELS[now.getDay()]})`;
-      document.getElementById('headerDateText').textContent = label;
-    }
-
     function switchTab(index) {
       currentTab = Math.max(0, Math.min(2, index));
       const track = document.getElementById('pagesTrack');
@@ -1086,23 +1048,39 @@
       return { text: md, cls: '' };
     }
 
+    function getPriorityRankClass(num) {
+      if (num === null || num === undefined) return 'none';
+      if (num === 1) return '1';
+      if (num === 2) return '2';
+      if (num === 3) return '3';
+      if (num === 4) return '4';
+      return '5';
+    }
+
     function getPriorityBadgeHTML(num) {
-      if (num === null || num === undefined) {
-        return `<span class="prio-num-badge prio-rank-other">-</span>`;
+      const rank = getPriorityRankClass(num);
+      if (rank === 'none') {
+        return `<span class="prio-num-badge prio-rank-none">-</span>`;
       }
-      let cls = 'prio-rank-other';
-      if (num === 1) cls = 'prio-rank-1';
-      else if (num === 2) cls = 'prio-rank-2';
-      else if (num === 3) cls = 'prio-rank-3';
-      return `<span class="prio-num-badge ${cls}">#${num}</span>`;
+      return `<span class="prio-num-badge prio-rank-${rank}">${num}</span>`;
+    }
+
+    function getCategoryClass(cat) {
+      if (cat === 'ES・書類') return 'cat-es';
+      if (cat === '面接') return 'cat-interview';
+      if (cat === 'WEBテスト') return 'cat-test';
+      if (cat === '説明会') return 'cat-briefing';
+      if (cat === '企業研究') return 'cat-research';
+      return 'cat-other';
     }
 
     function createTaskCardHTML(task) {
       const due = formatDueLabel(task.dueDate);
-      const isOverdue = !task.completed && due.cls === 'overdue';
       const prioNum = normalizePriorityNumber(task);
+      const rank = getPriorityRankClass(prioNum);
+      const accentCls = (!task.completed && rank !== 'none') ? `p-accent-${rank}` : '';
       return `
-        <article class="task-card ${task.completed ? 'completed' : ''} ${isOverdue ? 'overdue' : ''}">
+        <article class="task-card ${task.completed ? 'completed' : ''} ${accentCls}">
           <div class="task-left-col">
             <button type="button" class="task-check ${task.completed ? 'checked' : ''}" onclick="toggleTask('${task.id}')" aria-label="完了切替">
               ${task.completed ? '✓' : ''}
@@ -1113,7 +1091,7 @@
             ${task.company ? `<div class="task-company-name">${escapeHTML(task.company)}</div>` : ''}
             <div class="task-title">${escapeHTML(task.title)}</div>
             <div class="task-meta-row">
-              <span class="badge-cat">${escapeHTML(task.category)}</span>
+              <span class="badge-cat ${getCategoryClass(task.category)}">${escapeHTML(task.category)}</span>
               <span class="due-pill ${due.cls}">${due.text}</span>
             </div>
             ${task.memo ? `<div class="task-memo">${escapeHTML(task.memo)}</div>` : ''}
@@ -1161,10 +1139,9 @@
       if (active.length === 0) {
         container.innerHTML = `
           <div class="empty-card">
-            <div class="empty-icon">✓</div>
             <h3>表示する未完了タスクはありません</h3>
-            <p>上の「＋ タスク追加」からES締切や面接予定を登録しましょう。</p>
-            <button type="button" class="btn-add-main" style="margin:0 auto;" onclick="openAddModal()">＋ 新しいタスクを追加</button>
+            <p>「＋ 追加」からES締切や面接予定を登録しましょう。</p>
+            <button type="button" class="btn-add-inline" onclick="openAddModal()">＋ 新しいタスクを追加</button>
           </div>
         `;
       } else {
@@ -1253,9 +1230,8 @@
       if (done.length === 0) {
         container.innerHTML = `
           <div class="empty-card">
-            <div class="empty-icon">✓</div>
             <h3>達成済みタスクはまだありません</h3>
-            <p>完了したES提出や面接タスクがここに記録されます。</p>
+            <p>完了したタスクがここに記録されます。</p>
           </div>
         `;
       } else {
@@ -1291,7 +1267,7 @@
     }
 
     function openAddModal(presetDate = '') {
-      document.getElementById('modalTitle').textContent = '就活タスクを追加';
+      document.getElementById('modalTitle').textContent = 'タスクを追加';
       document.getElementById('editTaskId').value = '';
       document.getElementById('companyInput').value = '';
       document.getElementById('titleInput').value = '';
@@ -1483,7 +1459,6 @@
     }, { passive: true });
 
     // Initialize
-    updateHeaderDate();
     loadTasks();
     renderAll();
   </script>
