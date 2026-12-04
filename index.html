@@ -26,34 +26,34 @@
       --sun-color: #C53030;
       --sun-bg: #FDF0F0;
 
-      /* Priority Number Colors (#1 - #5+) */
-      --p1-bg: #C53030;
-      --p1-text: #FFFFFF;
-      --p1-soft: #FDECEC;
-      --p1-border: #F5BABA;
-
-      --p2-bg: #C05621;
-      --p2-text: #FFFFFF;
-      --p2-soft: #FEF3EB;
-      --p2-border: #F6CEB4;
-
-      --p3-bg: #2B6CB0;
-      --p3-text: #FFFFFF;
-      --p3-soft: #EBF4FC;
-      --p3-border: #BBD8F4;
-
-      --p4-bg: #2F855A;
-      --p4-text: #FFFFFF;
-      --p4-soft: #EBF7F0;
-      --p4-border: #B8E2C8;
-
-      --p5-bg: #5A67D8;
+      /* Priority Number Colors: 5(赤) -> 4(オレンジ) -> 3(黄色) -> 2(薄い黄色) -> 1(白) */
+      --p5-bg: #DC2626;
       --p5-text: #FFFFFF;
-      --p5-soft: #EEF0FC;
-      --p5-border: #C5CCF5;
+      --p5-soft: #FEE2E2;
+      --p5-border: #FCA5A5;
 
-      --p-none-bg: #EDF2F7;
-      --p-none-text: #4A5568;
+      --p4-bg: #F97316;
+      --p4-text: #FFFFFF;
+      --p4-soft: #FFEDD5;
+      --p4-border: #FDBA74;
+
+      --p3-bg: #FACC15;
+      --p3-text: #422006;
+      --p3-soft: #FEF9C3;
+      --p3-border: #FDE047;
+
+      --p2-bg: #FEF9C3;
+      --p2-text: #713F12;
+      --p2-soft: #FEFCE8;
+      --p2-border: #FDE047;
+
+      --p1-bg: #FFFFFF;
+      --p1-text: #334155;
+      --p1-soft: #F8FAFC;
+      --p1-border: #CBD5E1;
+
+      --p-none-bg: #F1F5F9;
+      --p-none-text: #64748B;
 
       --overdue-text: #C53030;
       --overdue-bg: #FDF0F0;
@@ -269,11 +269,11 @@
       width: 100%;
     }
 
-    .task-card.p-accent-1 { border-left: 5px solid var(--p1-bg); }
-    .task-card.p-accent-2 { border-left: 5px solid var(--p2-bg); }
-    .task-card.p-accent-3 { border-left: 5px solid var(--p3-bg); }
-    .task-card.p-accent-4 { border-left: 5px solid var(--p4-bg); }
-    .task-card.p-accent-5 { border-left: 5px solid var(--p5-bg); }
+    .task-card.p-accent-5 { border-left: 6px solid var(--p5-bg); }
+    .task-card.p-accent-4 { border-left: 6px solid var(--p4-bg); }
+    .task-card.p-accent-3 { border-left: 6px solid #EAB308; }
+    .task-card.p-accent-2 { border-left: 6px solid #FDE047; }
+    .task-card.p-accent-1 { border-left: 6px solid #E2E8F0; }
 
     .task-left-col {
       display: flex;
@@ -304,7 +304,7 @@
       color: #FFFFFF;
     }
 
-    /* Color-coded Priority Number Badges */
+    /* Color-coded Priority Number Badges: 5(赤) -> 4(オレンジ) -> 3(黄色) -> 2(薄い黄色) -> 1(白) */
     .prio-num-badge {
       min-width: 32px;
       height: 26px;
@@ -317,11 +317,31 @@
       justify-content: center;
     }
 
-    .prio-rank-1 { background-color: var(--p1-bg); color: var(--p1-text); }
-    .prio-rank-2 { background-color: var(--p2-bg); color: var(--p2-text); }
-    .prio-rank-3 { background-color: var(--p3-bg); color: var(--p3-text); }
-    .prio-rank-4 { background-color: var(--p4-bg); color: var(--p4-text); }
-    .prio-rank-5 { background-color: var(--p5-bg); color: var(--p5-text); }
+    .prio-rank-5 {
+      background-color: var(--p5-bg);
+      color: var(--p5-text);
+      border: 1.5px solid var(--p5-bg);
+    }
+    .prio-rank-4 {
+      background-color: var(--p4-bg);
+      color: var(--p4-text);
+      border: 1.5px solid var(--p4-bg);
+    }
+    .prio-rank-3 {
+      background-color: var(--p3-bg);
+      color: var(--p3-text);
+      border: 1.5px solid #EAB308;
+    }
+    .prio-rank-2 {
+      background-color: var(--p2-bg);
+      color: var(--p2-text);
+      border: 1.5px solid #FDE047;
+    }
+    .prio-rank-1 {
+      background-color: var(--p1-bg);
+      color: var(--p1-text);
+      border: 1.5px solid var(--p1-border);
+    }
     .prio-rank-none {
       background-color: var(--p-none-bg);
       color: var(--p-none-text);
@@ -491,11 +511,11 @@
       gap: 9px;
     }
 
-    .company-card.p-accent-1 { border-left: 5px solid var(--p1-bg); }
-    .company-card.p-accent-2 { border-left: 5px solid var(--p2-bg); }
-    .company-card.p-accent-3 { border-left: 5px solid var(--p3-bg); }
-    .company-card.p-accent-4 { border-left: 5px solid var(--p4-bg); }
-    .company-card.p-accent-5 { border-left: 5px solid var(--p5-bg); }
+    .company-card.p-accent-5 { border-left: 6px solid var(--p5-bg); }
+    .company-card.p-accent-4 { border-left: 6px solid var(--p4-bg); }
+    .company-card.p-accent-3 { border-left: 6px solid #EAB308; }
+    .company-card.p-accent-2 { border-left: 6px solid #FDE047; }
+    .company-card.p-accent-1 { border-left: 6px solid #E2E8F0; }
     .company-card.status-closed {
       opacity: 0.72;
       background-color: #FAFBFC;
@@ -922,7 +942,7 @@
       min-width: 0;
     }
 
-    /* Color-Coded Priority Number Quick Picker */
+    /* Color-Coded Priority Number Quick Picker: 5(赤) -> 4(オレンジ) -> 3(黄色) -> 2(薄い黄色) -> 1(白) */
     .prio-quick-row {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -937,22 +957,20 @@
       font-weight: 800;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.1s;
+      transition: transform 0.1s, box-shadow 0.15s;
     }
 
-    .prio-chip[data-num="1"] { background-color: var(--p1-soft); color: var(--p1-bg); border: 1.5px solid var(--p1-border); }
-    .prio-chip[data-num="2"] { background-color: var(--p2-soft); color: var(--p2-bg); border: 1.5px solid var(--p2-border); }
-    .prio-chip[data-num="3"] { background-color: var(--p3-soft); color: var(--p3-bg); border: 1.5px solid var(--p3-border); }
-    .prio-chip[data-num="4"] { background-color: var(--p4-soft); color: var(--p4-bg); border: 1.5px solid var(--p4-border); }
-    .prio-chip[data-num="5"] { background-color: var(--p5-soft); color: var(--p5-bg); border: 1.5px solid var(--p5-border); }
+    .prio-chip[data-num="5"] { background-color: var(--p5-bg); color: var(--p5-text); border: 1.5px solid var(--p5-bg); }
+    .prio-chip[data-num="4"] { background-color: var(--p4-bg); color: var(--p4-text); border: 1.5px solid var(--p4-bg); }
+    .prio-chip[data-num="3"] { background-color: var(--p3-bg); color: var(--p3-text); border: 1.5px solid #EAB308; }
+    .prio-chip[data-num="2"] { background-color: var(--p2-bg); color: var(--p2-text); border: 1.5px solid #FDE047; }
+    .prio-chip[data-num="1"] { background-color: var(--p1-bg); color: var(--p1-text); border: 1.5px solid var(--p1-border); }
     .prio-chip[data-num=""]  { background-color: var(--bg-subtle); color: var(--text-sub); border: 1.5px solid var(--border-color); }
 
-    .prio-chip[data-num="1"].selected { background-color: var(--p1-bg); color: #FFFFFF; border-color: var(--p1-bg); }
-    .prio-chip[data-num="2"].selected { background-color: var(--p2-bg); color: #FFFFFF; border-color: var(--p2-bg); }
-    .prio-chip[data-num="3"].selected { background-color: var(--p3-bg); color: #FFFFFF; border-color: var(--p3-bg); }
-    .prio-chip[data-num="4"].selected { background-color: var(--p4-bg); color: #FFFFFF; border-color: var(--p4-bg); }
-    .prio-chip[data-num="5"].selected { background-color: var(--p5-bg); color: #FFFFFF; border-color: var(--p5-bg); }
-    .prio-chip[data-num=""].selected  { background-color: var(--text-sub); color: #FFFFFF; border-color: var(--text-sub); }
+    .prio-chip.selected {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      transform: translateY(-1px);
+    }
 
     .btn-submit {
       width: 100%;
@@ -988,7 +1006,7 @@
         <section class="page-panel" id="panelAll">
           <div class="sort-segment">
             <button type="button" class="sort-btn active" data-sort="date" id="sortDateBtn">日付順（期限近い順）</button>
-            <button type="button" class="sort-btn" data-sort="priority" id="sortPrioBtn">優先順位順（1→2→3）</button>
+            <button type="button" class="sort-btn" data-sort="priority" id="sortPrioBtn">優先度順（5→4→3→2→1）</button>
           </div>
 
           <div class="filter-box">
@@ -1034,7 +1052,7 @@
           <div class="company-summary-strip" id="companySummaryStrip"></div>
 
           <div class="sort-segment">
-            <button type="button" class="sort-btn active" data-csort="priority" id="compSortPrioBtn">志望度順（1→2→3）</button>
+            <button type="button" class="sort-btn active" data-csort="priority" id="compSortPrioBtn">志望度順（5→4→3→2→1）</button>
             <button type="button" class="sort-btn" data-csort="date" id="compSortDateBtn">次回予定日順</button>
           </div>
 
@@ -1139,16 +1157,16 @@
           <input type="text" class="input-control" id="titleInput" required placeholder="例：ES提出（ガクチカ400字）、一次面接対策">
         </div>
         <div class="form-group">
-          <label class="form-label" for="priorityNumInput">優先順位（1が一番高い・数字入力も可）</label>
+          <label class="form-label" for="priorityNumInput">優先順位（5が一番高い・赤→オレンジ→黄→薄黄→白）</label>
           <div class="prio-quick-row" id="prioQuickRow">
-            <button type="button" class="prio-chip selected" data-num="1">1</button>
-            <button type="button" class="prio-chip" data-num="2">2</button>
-            <button type="button" class="prio-chip" data-num="3">3</button>
+            <button type="button" class="prio-chip selected" data-num="5">5</button>
             <button type="button" class="prio-chip" data-num="4">4</button>
-            <button type="button" class="prio-chip" data-num="5">5</button>
+            <button type="button" class="prio-chip" data-num="3">3</button>
+            <button type="button" class="prio-chip" data-num="2">2</button>
+            <button type="button" class="prio-chip" data-num="1">1</button>
             <button type="button" class="prio-chip" data-num="">なし</button>
           </div>
-          <input type="number" class="input-control" id="priorityNumInput" min="1" max="999" inputmode="numeric" value="1" placeholder="自由な番号を入力（例：1, 2, 3...）">
+          <input type="number" class="input-control" id="priorityNumInput" min="1" max="999" inputmode="numeric" value="5" placeholder="自由な番号を入力（例：5, 4, 3, 2, 1）">
         </div>
         <div class="form-row-2 form-group">
           <div>
@@ -1211,16 +1229,16 @@
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label" for="compPriorityInput">志望度・優先順位（1が一番高い）</label>
+          <label class="form-label" for="compPriorityInput">志望度・優先順位（5が一番高い・赤→オレンジ→黄→薄黄→白）</label>
           <div class="prio-quick-row" id="compPrioQuickRow">
-            <button type="button" class="prio-chip selected" data-num="1">1</button>
-            <button type="button" class="prio-chip" data-num="2">2</button>
-            <button type="button" class="prio-chip" data-num="3">3</button>
+            <button type="button" class="prio-chip selected" data-num="5">5</button>
             <button type="button" class="prio-chip" data-num="4">4</button>
-            <button type="button" class="prio-chip" data-num="5">5</button>
+            <button type="button" class="prio-chip" data-num="3">3</button>
+            <button type="button" class="prio-chip" data-num="2">2</button>
+            <button type="button" class="prio-chip" data-num="1">1</button>
             <button type="button" class="prio-chip" data-num="">なし</button>
           </div>
-          <input type="number" class="input-control" id="compPriorityInput" min="1" max="999" inputmode="numeric" value="1" placeholder="自由な番号を入力（例：1, 2, 3...）">
+          <input type="number" class="input-control" id="compPriorityInput" min="1" max="999" inputmode="numeric" value="5" placeholder="自由な番号を入力（例：5, 4, 3, 2, 1）">
         </div>
         <div class="form-group">
           <label class="form-label" for="compIndustryInput">業界・職種・メモタグ（任意）</label>
@@ -1270,15 +1288,20 @@
       if (item.priorityNum === null || item.priorityNum === '') {
         return null;
       }
-      if (item.priority === 'high') return 1;
-      if (item.priority === 'mid') return 2;
-      if (item.priority === 'low') return 3;
+      if (item.priority === 'high') return 5;
+      if (item.priority === 'mid') return 3;
+      if (item.priority === 'low') return 1;
       return null;
     }
 
-    function getSortPriorityValue(item) {
-      const n = normalizePriorityNumber(item);
-      return n !== null ? n : 999999;
+    // Higher number (5 -> 4 -> 3 -> 2 -> 1) comes first
+    function comparePriorityDesc(a, b) {
+      const na = normalizePriorityNumber(a);
+      const nb = normalizePriorityNumber(b);
+      if (na === null && nb === null) return 0;
+      if (na === null) return 1;
+      if (nb === null) return -1;
+      return nb - na;
     }
 
     function loadData() {
@@ -1340,13 +1363,14 @@
       return { text: md, cls: '' };
     }
 
+    // 5+: red (5), 4: orange (4), 3: yellow (3), 2: light yellow (2), 1: white (1)
     function getPriorityRankClass(num) {
       if (num === null || num === undefined) return 'none';
-      if (num === 1) return '1';
-      if (num === 2) return '2';
-      if (num === 3) return '3';
+      if (num >= 5) return '5';
       if (num === 4) return '4';
-      return '5';
+      if (num === 3) return '3';
+      if (num === 2) return '2';
+      return '1';
     }
 
     function getPriorityBadgeHTML(num) {
@@ -1430,14 +1454,14 @@
 
       active.sort((a, b) => {
         if (currentSort === 'priority') {
-          const diff = getSortPriorityValue(a) - getSortPriorityValue(b);
+          const diff = comparePriorityDesc(a, b);
           if (diff !== 0) return diff;
           return (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31');
         } else {
           const da = a.dueDate || '9999-12-31';
           const db = b.dueDate || '9999-12-31';
           if (da !== db) return da.localeCompare(db);
-          return getSortPriorityValue(a) - getSortPriorityValue(b);
+          return comparePriorityDesc(a, b);
         }
       });
 
@@ -1485,7 +1509,7 @@
         const titleClass = dow === 6 ? 'sat' : (dow === 0 ? 'sun' : '');
 
         const dayTasks = tasks.filter(t => !t.completed && t.dueDate === iso)
-          .sort((a, b) => getSortPriorityValue(a) - getSortPriorityValue(b));
+          .sort(comparePriorityDesc);
 
         miniHTML += `
           <button type="button" class="mini-day-btn ${dayClass}" onclick="scrollToDayCard('${iso}')">
@@ -1531,7 +1555,6 @@
       const keyword = document.getElementById('companySearchInput').value.trim().toLowerCase();
       const stageFilter = document.getElementById('companyStageFilter').value;
 
-      // Summary counts
       const totalActive = companies.filter(c => c.stage !== '見送り・辞退').length;
       const interviewCount = companies.filter(c => ['一次面接', '二次面接', '最終面接'].includes(c.stage)).length;
       const esTestCount = companies.filter(c => ['ES提出済み・結果待ち', 'WEBテスト受検中'].includes(c.stage)).length;
@@ -1556,7 +1579,6 @@
         </div>
       `;
 
-      // Update datalist for task modal autocomplete
       const datalist = document.getElementById('companyDatalist');
       datalist.innerHTML = companies
         .map(c => `<option value="${escapeHTML(c.name)}"></option>`)
@@ -1579,7 +1601,6 @@
       }
 
       list.sort((a, b) => {
-        // Closed companies go to bottom unless explicitly filtered
         const aClosed = a.stage === '見送り・辞退' ? 1 : 0;
         const bClosed = b.stage === '見送り・辞退' ? 1 : 0;
         if (aClosed !== bClosed) return aClosed - bClosed;
@@ -1588,9 +1609,9 @@
           const da = a.nextDate || '9999-12-31';
           const db = b.nextDate || '9999-12-31';
           if (da !== db) return da.localeCompare(db);
-          return getSortPriorityValue(a) - getSortPriorityValue(b);
+          return comparePriorityDesc(a, b);
         } else {
-          const diff = getSortPriorityValue(a) - getSortPriorityValue(b);
+          const diff = comparePriorityDesc(a, b);
           if (diff !== 0) return diff;
           return (a.nextDate || '9999-12-31').localeCompare(b.nextDate || '9999-12-31');
         }
@@ -1712,8 +1733,8 @@
       document.getElementById('companyInput').value = presetCompany;
       document.getElementById('titleInput').value = '';
       document.getElementById('categoryInput').value = 'ES・書類';
-      document.getElementById('priorityNumInput').value = '1';
-      syncPriorityChips('prioQuickRow', '1');
+      document.getElementById('priorityNumInput').value = '5';
+      syncPriorityChips('prioQuickRow', '5');
       document.getElementById('dueDateInput').value = presetDate || getTodayISO();
       document.getElementById('memoInput').value = '';
       const modal = document.getElementById('taskModal');
@@ -1758,8 +1779,8 @@
       document.getElementById('compNameInput').value = '';
       document.getElementById('compStageInput').value = '興味あり・検討中';
       document.getElementById('compNextDateInput').value = '';
-      document.getElementById('compPriorityInput').value = '1';
-      syncPriorityChips('compPrioQuickRow', '1');
+      document.getElementById('compPriorityInput').value = '5';
+      syncPriorityChips('compPrioQuickRow', '5');
       document.getElementById('compIndustryInput').value = '';
       document.getElementById('compStatusDetailInput').value = '';
       const modal = document.getElementById('companyModal');
