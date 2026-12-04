@@ -95,7 +95,7 @@
       padding-top: var(--safe-top);
     }
 
-    /* Swipeable Pages Viewport */
+    /* Swipeable 4-Page Viewport */
     .pages-viewport {
       flex: 1;
       overflow: hidden;
@@ -107,7 +107,7 @@
 
     .pages-track {
       display: flex;
-      width: 300%;
+      width: 400%;
       height: 100%;
       transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
       will-change: transform;
@@ -118,8 +118,8 @@
     }
 
     .page-panel {
-      width: 33.3333%;
-      max-width: 33.3333%;
+      width: 25%;
+      max-width: 25%;
       height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
@@ -130,7 +130,7 @@
       padding: 14px 14px 32px;
     }
 
-    /* Controls in All Tasks */
+    /* Controls */
     .sort-segment {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -251,7 +251,7 @@
       transform: scale(0.98);
     }
 
-    /* Task Cards on Pure White Background */
+    /* Task Cards */
     .task-list {
       display: flex;
       flex-direction: column;
@@ -333,7 +333,6 @@
       min-width: 0;
     }
 
-    /* Prominent Company Name */
     .task-company-name {
       font-size: 17.5px;
       font-weight: 800;
@@ -435,10 +434,179 @@
       cursor: pointer;
     }
 
+    .icon-btn.primary-outline {
+      color: var(--primary);
+      border-color: #C5D9EC;
+      background-color: var(--primary-soft);
+    }
+
     .icon-btn.danger {
       color: var(--overdue-text);
       border-color: #F3D1D1;
       background-color: #FFF9F9;
+    }
+
+    /* Company Status List Cards */
+    .company-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .summary-chip-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+
+    .summary-chip-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+
+    .summary-chip-val {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .summary-chip-val.accent-red { color: #C53030; }
+    .summary-chip-val.accent-blue { color: #2B6CB0; }
+    .summary-chip-val.accent-green { color: #2F855A; }
+
+    .company-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .company-card.p-accent-1 { border-left: 5px solid var(--p1-bg); }
+    .company-card.p-accent-2 { border-left: 5px solid var(--p2-bg); }
+    .company-card.p-accent-3 { border-left: 5px solid var(--p3-bg); }
+    .company-card.p-accent-4 { border-left: 5px solid var(--p4-bg); }
+    .company-card.p-accent-5 { border-left: 5px solid var(--p5-bg); }
+    .company-card.status-closed {
+      opacity: 0.72;
+      background-color: #FAFBFC;
+    }
+
+    .company-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .company-title-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .company-card-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .company-card-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .company-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Selection Stage Badges */
+    .stage-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .stage-interest { background-color: #EDF2F7; color: #4A5568; }
+    .stage-event { background-color: #EBF7F0; color: #2F855A; }
+    .stage-es { background-color: #EBF4FC; color: #2B6CB0; }
+    .stage-test { background-color: #FEF3EB; color: #C05621; }
+    .stage-interview1 { background-color: #FDECEC; color: #C53030; }
+    .stage-interview2 { background-color: #FDE8E8; color: #9B2C2C; }
+    .stage-final { background-color: #C53030; color: #FFFFFF; }
+    .stage-offer { background-color: #2F855A; color: #FFFFFF; }
+    .stage-hold { background-color: #EEF0FC; color: #4C51BF; }
+    .stage-closed { background-color: #E2E8F0; color: #64748B; }
+
+    .industry-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .company-status-box {
+      background-color: var(--bg-subtle);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .company-status-box.empty-note {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .company-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .linked-task-info {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .btn-quick-task {
+      border: 1px solid #C5D9EC;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* Empty State */
@@ -625,14 +793,14 @@
       color: var(--text-muted);
     }
 
-    /* Bottom Navigation Bar */
+    /* Bottom Navigation Bar (4 Tabs) */
     .bottom-nav {
       flex-shrink: 0;
       width: 100%;
       background-color: #FFFFFF;
       border-top: 1px solid var(--border-color);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding-bottom: var(--safe-bottom);
       touch-action: none;
       z-index: 20;
@@ -641,16 +809,17 @@
     .nav-item {
       border: none;
       background: transparent;
-      padding: 9px 4px 10px;
+      padding: 9px 2px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       color: var(--text-sub);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
       position: relative;
+      min-width: 0;
     }
 
     .nav-item.active {
@@ -662,7 +831,7 @@
       content: "";
       position: absolute;
       top: 0;
-      width: 44px;
+      width: 38px;
       height: 3px;
       background-color: var(--primary);
       border-radius: 0 0 3px 3px;
@@ -812,7 +981,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Swipeable 3-Tab Container (Top Header Removed) -->
+    <!-- Swipeable 4-Tab Container -->
     <main class="pages-viewport" id="pagesViewport">
       <div class="pages-track" id="pagesTrack">
         <!-- Tab 0: All Tasks -->
@@ -860,7 +1029,45 @@
           <div class="day-section-list" id="weekDaysContainer"></div>
         </section>
 
-        <!-- Tab 2: Completed Tasks -->
+        <!-- Tab 2: Company Selection Status List -->
+        <section class="page-panel" id="panelCompanies">
+          <div class="company-summary-strip" id="companySummaryStrip"></div>
+
+          <div class="sort-segment">
+            <button type="button" class="sort-btn active" data-csort="priority" id="compSortPrioBtn">志望度順（1→2→3）</button>
+            <button type="button" class="sort-btn" data-csort="date" id="compSortDateBtn">次回予定日順</button>
+          </div>
+
+          <div class="filter-box">
+            <input type="search" class="input-control" id="companySearchInput" placeholder="企業名・業界・状況メモで検索...">
+            <select class="select-control" id="companyStageFilter">
+              <option value="ALL">すべての選考状況</option>
+              <option value="ACTIVE_ONLY">進行中のみ（見送り・辞退を除く）</option>
+              <option value="興味あり・検討中">興味あり・検討中</option>
+              <option value="説明会・イベント">説明会・イベント</option>
+              <option value="ES提出済み・結果待ち">ES提出済み・結果待ち</option>
+              <option value="WEBテスト受検中">WEBテスト受検中</option>
+              <option value="一次面接">一次面接</option>
+              <option value="二次面接">二次面接</option>
+              <option value="最終面接">最終面接</option>
+              <option value="内々定">内々定</option>
+              <option value="日程調整・保留中">日程調整・保留中</option>
+              <option value="見送り・辞退">見送り・辞退</option>
+            </select>
+          </div>
+
+          <div class="section-header-row">
+            <div class="section-title-wrap">
+              <span class="section-title">企業一覧・選考状況</span>
+              <span class="count-badge" id="companyCountBadge">0社</span>
+            </div>
+            <button type="button" class="btn-add-inline" id="openAddCompanyBtn">＋ 企業追加</button>
+          </div>
+
+          <div id="companiesContainer"></div>
+        </section>
+
+        <!-- Tab 3: Completed Tasks -->
         <section class="page-panel" id="panelDone">
           <div class="section-header-row">
             <div class="section-title-wrap">
@@ -874,7 +1081,7 @@
       </div>
     </main>
 
-    <!-- Bottom Tab Navigation -->
+    <!-- Bottom Tab Navigation (4 Tabs) -->
     <nav class="bottom-nav" aria-label="メインメニュー">
       <button type="button" class="nav-item active" data-tab="0">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -885,7 +1092,7 @@
           <polyline points="3 12 4 13 6 11"></polyline>
           <polyline points="3 18 4 19 6 17"></polyline>
         </svg>
-        <span>すべてのタスク</span>
+        <span>タスク一覧</span>
       </button>
       <button type="button" class="nav-item" data-tab="1">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -894,9 +1101,16 @@
           <line x1="8" y1="2" x2="8" y2="6"></line>
           <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
-        <span>週間カレンダー</span>
+        <span>週間予定</span>
       </button>
       <button type="button" class="nav-item" data-tab="2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+        <span>企業一覧</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="3">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
           <polyline points="22 4 12 14.01 9 11.01"></polyline>
@@ -906,9 +1120,9 @@
     </nav>
   </div>
 
-  <!-- Add / Edit Modal -->
+  <!-- Add / Edit Task Modal -->
   <div class="modal-backdrop" id="taskModal">
-    <div class="modal-sheet" id="modalSheet">
+    <div class="modal-sheet" id="taskModalSheet">
       <div class="modal-header">
         <h2 id="modalTitle">タスクを追加</h2>
         <button type="button" class="close-btn" id="closeModalBtn">✕</button>
@@ -917,7 +1131,8 @@
         <input type="hidden" id="editTaskId">
         <div class="form-group">
           <label class="form-label" for="companyInput">企業名（任意）</label>
-          <input type="text" class="input-control" id="companyInput" placeholder="例：〇〇株式会社">
+          <input type="text" class="input-control" id="companyInput" list="companyDatalist" placeholder="例：〇〇株式会社">
+          <datalist id="companyDatalist"></datalist>
         </div>
         <div class="form-group">
           <label class="form-label" for="titleInput">タスク内容（必須）</label>
@@ -961,13 +1176,75 @@
     </div>
   </div>
 
+  <!-- Add / Edit Company Modal -->
+  <div class="modal-backdrop" id="companyModal">
+    <div class="modal-sheet" id="companyModalSheet">
+      <div class="modal-header">
+        <h2 id="companyModalTitle">企業を追加</h2>
+        <button type="button" class="close-btn" id="closeCompanyModalBtn">✕</button>
+      </div>
+      <form id="companyForm">
+        <input type="hidden" id="editCompanyId">
+        <div class="form-group">
+          <label class="form-label" for="compNameInput">企業名（必須）</label>
+          <input type="text" class="input-control" id="compNameInput" required placeholder="例：〇〇株式会社">
+        </div>
+        <div class="form-row-2 form-group">
+          <div>
+            <label class="form-label" for="compStageInput">現在の選考状況</label>
+            <select class="select-control" id="compStageInput">
+              <option value="興味あり・検討中">興味あり・検討中</option>
+              <option value="説明会・イベント">説明会・イベント</option>
+              <option value="ES提出済み・結果待ち">ES提出済み・結果待ち</option>
+              <option value="WEBテスト受検中">WEBテスト受検中</option>
+              <option value="一次面接">一次面接</option>
+              <option value="二次面接">二次面接</option>
+              <option value="最終面接">最終面接</option>
+              <option value="内々定">内々定</option>
+              <option value="日程調整・保留中">日程調整・保留中</option>
+              <option value="見送り・辞退">見送り・辞退</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="compNextDateInput">次回予定・締切日</label>
+            <input type="date" class="input-control" id="compNextDateInput">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="compPriorityInput">志望度・優先順位（1が一番高い）</label>
+          <div class="prio-quick-row" id="compPrioQuickRow">
+            <button type="button" class="prio-chip selected" data-num="1">1</button>
+            <button type="button" class="prio-chip" data-num="2">2</button>
+            <button type="button" class="prio-chip" data-num="3">3</button>
+            <button type="button" class="prio-chip" data-num="4">4</button>
+            <button type="button" class="prio-chip" data-num="5">5</button>
+            <button type="button" class="prio-chip" data-num="">なし</button>
+          </div>
+          <input type="number" class="input-control" id="compPriorityInput" min="1" max="999" inputmode="numeric" value="1" placeholder="自由な番号を入力（例：1, 2, 3...）">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="compIndustryInput">業界・職種・メモタグ（任意）</label>
+          <input type="text" class="input-control" id="compIndustryInput" placeholder="例：半導体商社・技術営業 / 関東勤務">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="compStatusDetailInput">どういう状況か（詳細メモ）</label>
+          <textarea class="input-control" id="compStatusDetailInput" rows="3" placeholder="例：冬休み明けに一次面接予定。逆質問と企業研究を進めている段階。"></textarea>
+        </div>
+        <button type="submit" class="btn-submit" id="submitCompanyBtn">保存する</button>
+      </form>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'shukatsu_tasknavi_v2';
+    const TASKS_STORAGE_KEY = 'shukatsu_tasknavi_v2';
+    const COMPANIES_STORAGE_KEY = 'shukatsu_tasknavi_companies_v1';
     const DOW_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
 
     let tasks = [];
+    let companies = [];
     let currentTab = 0;
     let currentSort = 'date';
+    let currentCompanySort = 'priority';
     let weekOffset = 0;
 
     function formatDateISO(date) {
@@ -986,45 +1263,60 @@
       return new Date(y, m - 1, d);
     }
 
-    function normalizePriorityNumber(task) {
-      if (typeof task.priorityNum === 'number' && !isNaN(task.priorityNum) && task.priorityNum > 0) {
-        return Math.floor(task.priorityNum);
+    function normalizePriorityNumber(item) {
+      if (typeof item.priorityNum === 'number' && !isNaN(item.priorityNum) && item.priorityNum > 0) {
+        return Math.floor(item.priorityNum);
       }
-      if (task.priorityNum === null || task.priorityNum === '') {
+      if (item.priorityNum === null || item.priorityNum === '') {
         return null;
       }
-      if (task.priority === 'high') return 1;
-      if (task.priority === 'mid') return 2;
-      if (task.priority === 'low') return 3;
+      if (item.priority === 'high') return 1;
+      if (item.priority === 'mid') return 2;
+      if (item.priority === 'low') return 3;
       return null;
     }
 
-    function getSortPriorityValue(task) {
-      const n = normalizePriorityNumber(task);
+    function getSortPriorityValue(item) {
+      const n = normalizePriorityNumber(item);
       return n !== null ? n : 999999;
     }
 
-    function loadTasks() {
+    function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        tasks = parsed.map(t => ({
+        const rawTasks = localStorage.getItem(TASKS_STORAGE_KEY);
+        const parsedTasks = rawTasks ? JSON.parse(rawTasks) : [];
+        tasks = parsedTasks.map(t => ({
           ...t,
           priorityNum: normalizePriorityNumber(t)
         }));
       } catch (e) {
         tasks = [];
       }
+
+      try {
+        const rawComps = localStorage.getItem(COMPANIES_STORAGE_KEY);
+        const parsedComps = rawComps ? JSON.parse(rawComps) : [];
+        companies = parsedComps.map(c => ({
+          ...c,
+          priorityNum: normalizePriorityNumber(c)
+        }));
+      } catch (e) {
+        companies = [];
+      }
     }
 
     function saveTasks() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function saveCompanies() {
+      localStorage.setItem(COMPANIES_STORAGE_KEY, JSON.stringify(companies));
     }
 
     function switchTab(index) {
-      currentTab = Math.max(0, Math.min(2, index));
+      currentTab = Math.max(0, Math.min(3, index));
       const track = document.getElementById('pagesTrack');
-      track.style.transform = `translateX(-${currentTab * 33.3333}%)`;
+      track.style.transform = `translateX(-${currentTab * 25}%)`;
       document.querySelectorAll('.nav-item').forEach((btn, i) => {
         btn.classList.toggle('active', i === currentTab);
       });
@@ -1038,8 +1330,8 @@
         .replace(/"/g, '&quot;');
     }
 
-    function formatDueLabel(dueDate) {
-      if (!dueDate) return { text: '期限なし', cls: '' };
+    function formatDueLabel(dueDate, emptyLabel = '期限なし') {
+      if (!dueDate) return { text: emptyLabel, cls: '' };
       const todayISO = getTodayISO();
       const d = parseISO(dueDate);
       const md = `${d.getMonth() + 1}/${d.getDate()}(${DOW_LABELS[d.getDay()]})`;
@@ -1072,6 +1364,20 @@
       if (cat === '説明会') return 'cat-briefing';
       if (cat === '企業研究') return 'cat-research';
       return 'cat-other';
+    }
+
+    function getStageBadgeClass(stage) {
+      if (stage === '興味あり・検討中') return 'stage-interest';
+      if (stage === '説明会・イベント') return 'stage-event';
+      if (stage === 'ES提出済み・結果待ち') return 'stage-es';
+      if (stage === 'WEBテスト受検中') return 'stage-test';
+      if (stage === '一次面接') return 'stage-interview1';
+      if (stage === '二次面接') return 'stage-interview2';
+      if (stage === '最終面接') return 'stage-final';
+      if (stage === '内々定') return 'stage-offer';
+      if (stage === '日程調整・保留中') return 'stage-hold';
+      if (stage === '見送り・辞退') return 'stage-closed';
+      return 'stage-interest';
     }
 
     function createTaskCardHTML(task) {
@@ -1221,6 +1527,132 @@
       }
     }
 
+    function renderCompanies() {
+      const keyword = document.getElementById('companySearchInput').value.trim().toLowerCase();
+      const stageFilter = document.getElementById('companyStageFilter').value;
+
+      // Summary counts
+      const totalActive = companies.filter(c => c.stage !== '見送り・辞退').length;
+      const interviewCount = companies.filter(c => ['一次面接', '二次面接', '最終面接'].includes(c.stage)).length;
+      const esTestCount = companies.filter(c => ['ES提出済み・結果待ち', 'WEBテスト受検中'].includes(c.stage)).length;
+      const offerCount = companies.filter(c => c.stage === '内々定').length;
+
+      document.getElementById('companySummaryStrip').innerHTML = `
+        <div class="summary-chip-box">
+          <span class="summary-chip-label">進行中</span>
+          <span class="summary-chip-val">${totalActive}社</span>
+        </div>
+        <div class="summary-chip-box">
+          <span class="summary-chip-label">面接フェーズ</span>
+          <span class="summary-chip-val accent-red">${interviewCount}社</span>
+        </div>
+        <div class="summary-chip-box">
+          <span class="summary-chip-label">ES・Webテ</span>
+          <span class="summary-chip-val accent-blue">${esTestCount}社</span>
+        </div>
+        <div class="summary-chip-box">
+          <span class="summary-chip-label">内々定</span>
+          <span class="summary-chip-val accent-green">${offerCount}社</span>
+        </div>
+      `;
+
+      // Update datalist for task modal autocomplete
+      const datalist = document.getElementById('companyDatalist');
+      datalist.innerHTML = companies
+        .map(c => `<option value="${escapeHTML(c.name)}"></option>`)
+        .join('');
+
+      let list = [...companies];
+      if (keyword) {
+        list = list.filter(c =>
+          (c.name && c.name.toLowerCase().includes(keyword)) ||
+          (c.industry && c.industry.toLowerCase().includes(keyword)) ||
+          (c.statusDetail && c.statusDetail.toLowerCase().includes(keyword)) ||
+          (c.stage && c.stage.toLowerCase().includes(keyword))
+        );
+      }
+
+      if (stageFilter === 'ACTIVE_ONLY') {
+        list = list.filter(c => c.stage !== '見送り・辞退');
+      } else if (stageFilter !== 'ALL') {
+        list = list.filter(c => c.stage === stageFilter);
+      }
+
+      list.sort((a, b) => {
+        // Closed companies go to bottom unless explicitly filtered
+        const aClosed = a.stage === '見送り・辞退' ? 1 : 0;
+        const bClosed = b.stage === '見送り・辞退' ? 1 : 0;
+        if (aClosed !== bClosed) return aClosed - bClosed;
+
+        if (currentCompanySort === 'date') {
+          const da = a.nextDate || '9999-12-31';
+          const db = b.nextDate || '9999-12-31';
+          if (da !== db) return da.localeCompare(db);
+          return getSortPriorityValue(a) - getSortPriorityValue(b);
+        } else {
+          const diff = getSortPriorityValue(a) - getSortPriorityValue(b);
+          if (diff !== 0) return diff;
+          return (a.nextDate || '9999-12-31').localeCompare(b.nextDate || '9999-12-31');
+        }
+      });
+
+      document.getElementById('companyCountBadge').textContent = `${list.length}社`;
+
+      const container = document.getElementById('companiesContainer');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-card">
+            <h3>登録されている企業はありません</h3>
+            <p>「＋ 企業追加」から志望企業や現在の選考状況をまとめましょう。</p>
+            <button type="button" class="btn-add-inline" onclick="openAddCompanyModal()">＋ 企業を追加する</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `<div class="task-list">${list.map(comp => {
+        const prioNum = normalizePriorityNumber(comp);
+        const rank = getPriorityRankClass(prioNum);
+        const isClosed = comp.stage === '見送り・辞退';
+        const accentCls = (!isClosed && rank !== 'none') ? `p-accent-${rank}` : '';
+        const nextDateInfo = formatDueLabel(comp.nextDate, '次回日程未定');
+        const activeTasksForComp = tasks.filter(t => !t.completed && t.company && t.company.trim() === comp.name.trim());
+
+        return `
+          <article class="company-card ${accentCls} ${isClosed ? 'status-closed' : ''}">
+            <div class="company-card-top">
+              <div class="company-title-area">
+                ${getPriorityBadgeHTML(prioNum)}
+                <div class="company-card-name">${escapeHTML(comp.name)}</div>
+              </div>
+              <div class="company-card-actions">
+                <button type="button" class="icon-btn" onclick="openEditCompanyModal('${comp.id}')">編集</button>
+                <button type="button" class="icon-btn danger" onclick="deleteCompany('${comp.id}')">削除</button>
+              </div>
+            </div>
+
+            <div class="company-badges-row">
+              <span class="stage-badge ${getStageBadgeClass(comp.stage)}">${escapeHTML(comp.stage)}</span>
+              <span class="due-pill ${nextDateInfo.cls}">${nextDateInfo.text}</span>
+              ${comp.industry ? `<span class="industry-pill">${escapeHTML(comp.industry)}</span>` : ''}
+            </div>
+
+            ${comp.statusDetail
+              ? `<div class="company-status-box">${escapeHTML(comp.statusDetail)}</div>`
+              : `<div class="company-status-box empty-note">状況メモ未入力（「編集」から現在の状況や次のアクションを記録できます）</div>`
+            }
+
+            <div class="company-footer-row">
+              <span class="linked-task-info">
+                ${activeTasksForComp.length > 0 ? `未完了タスク：${activeTasksForComp.length}件` : '未完了タスク：なし'}
+              </span>
+              <button type="button" class="btn-quick-task" onclick="openAddTaskForCompany('${escapeHTML(comp.name).replace(/'/g, "\'")}')">＋ この企業のタスク追加</button>
+            </div>
+          </article>
+        `;
+      }).join('')}</div>`;
+    }
+
     function renderCompletedTasks() {
       const done = tasks.filter(t => t.completed);
       document.getElementById('doneCountBadge').textContent = `${done.length}件`;
@@ -1242,6 +1674,7 @@
     function renderAll() {
       renderAllTasks();
       renderWeeklyCalendar();
+      renderCompanies();
       renderCompletedTasks();
     }
 
@@ -1260,26 +1693,37 @@
       renderAll();
     }
 
-    function syncPriorityChips(valStr) {
-      document.querySelectorAll('#prioQuickRow .prio-chip').forEach(chip => {
+    function deleteCompany(id) {
+      companies = companies.filter(item => item.id !== id);
+      saveCompanies();
+      renderAll();
+    }
+
+    function syncPriorityChips(containerId, valStr) {
+      document.querySelectorAll(`#${containerId} .prio-chip`).forEach(chip => {
         chip.classList.toggle('selected', chip.dataset.num === String(valStr));
       });
     }
 
-    function openAddModal(presetDate = '') {
+    // Task Modal Controls
+    function openAddModal(presetDate = '', presetCompany = '') {
       document.getElementById('modalTitle').textContent = 'タスクを追加';
       document.getElementById('editTaskId').value = '';
-      document.getElementById('companyInput').value = '';
+      document.getElementById('companyInput').value = presetCompany;
       document.getElementById('titleInput').value = '';
       document.getElementById('categoryInput').value = 'ES・書類';
       document.getElementById('priorityNumInput').value = '1';
-      syncPriorityChips('1');
+      syncPriorityChips('prioQuickRow', '1');
       document.getElementById('dueDateInput').value = presetDate || getTodayISO();
       document.getElementById('memoInput').value = '';
       const modal = document.getElementById('taskModal');
-      const sheet = document.getElementById('modalSheet');
+      const sheet = document.getElementById('taskModalSheet');
       modal.classList.add('open');
       sheet.scrollTop = 0;
+    }
+
+    function openAddTaskForCompany(companyName) {
+      openAddModal('', companyName);
     }
 
     function openEditModal(id) {
@@ -1293,57 +1737,101 @@
       document.getElementById('titleInput').value = t.title || '';
       document.getElementById('categoryInput').value = t.category || 'ES・書類';
       document.getElementById('priorityNumInput').value = prioStr;
-      syncPriorityChips(prioStr);
+      syncPriorityChips('prioQuickRow', prioStr);
       document.getElementById('dueDateInput').value = t.dueDate || '';
       document.getElementById('memoInput').value = t.memo || '';
       const modal = document.getElementById('taskModal');
-      const sheet = document.getElementById('modalSheet');
+      const sheet = document.getElementById('taskModalSheet');
       modal.classList.add('open');
       sheet.scrollTop = 0;
     }
 
-    function closeModal() {
+    function closeTaskModal() {
       if (document.activeElement) document.activeElement.blur();
       document.getElementById('taskModal').classList.remove('open');
     }
 
-    // Event Listeners
+    // Company Modal Controls
+    function openAddCompanyModal() {
+      document.getElementById('companyModalTitle').textContent = '企業を追加';
+      document.getElementById('editCompanyId').value = '';
+      document.getElementById('compNameInput').value = '';
+      document.getElementById('compStageInput').value = '興味あり・検討中';
+      document.getElementById('compNextDateInput').value = '';
+      document.getElementById('compPriorityInput').value = '1';
+      syncPriorityChips('compPrioQuickRow', '1');
+      document.getElementById('compIndustryInput').value = '';
+      document.getElementById('compStatusDetailInput').value = '';
+      const modal = document.getElementById('companyModal');
+      const sheet = document.getElementById('companyModalSheet');
+      modal.classList.add('open');
+      sheet.scrollTop = 0;
+    }
+
+    function openEditCompanyModal(id) {
+      const c = companies.find(item => item.id === id);
+      if (!c) return;
+      const prioNum = normalizePriorityNumber(c);
+      const prioStr = prioNum !== null ? String(prioNum) : '';
+      document.getElementById('companyModalTitle').textContent = '企業状況を編集';
+      document.getElementById('editCompanyId').value = c.id;
+      document.getElementById('compNameInput').value = c.name || '';
+      document.getElementById('compStageInput').value = c.stage || '興味あり・検討中';
+      document.getElementById('compNextDateInput').value = c.nextDate || '';
+      document.getElementById('compPriorityInput').value = prioStr;
+      syncPriorityChips('compPrioQuickRow', prioStr);
+      document.getElementById('compIndustryInput').value = c.industry || '';
+      document.getElementById('compStatusDetailInput').value = c.statusDetail || '';
+      const modal = document.getElementById('companyModal');
+      const sheet = document.getElementById('companyModalSheet');
+      modal.classList.add('open');
+      sheet.scrollTop = 0;
+    }
+
+    function closeCompanyModal() {
+      if (document.activeElement) document.activeElement.blur();
+      document.getElementById('companyModal').classList.remove('open');
+    }
+
+    // Prevent horizontal touch panning inside modal sheets
+    function lockHorizontalTouch(sheetEl) {
+      let sx = 0;
+      let sy = 0;
+      sheetEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      sheetEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = Math.abs(e.touches[0].clientX - sx);
+        const dy = Math.abs(e.touches[0].clientY - sy);
+        if (dx > dy) e.preventDefault();
+      }, { passive: false });
+    }
+
+    lockHorizontalTouch(document.getElementById('taskModalSheet'));
+    lockHorizontalTouch(document.getElementById('companyModalSheet'));
+
+    // Event Listeners - Task Modal
     document.getElementById('openAddModalBtn').addEventListener('click', () => openAddModal());
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeTaskModal);
     document.getElementById('taskModal').addEventListener('click', (e) => {
-      if (e.target.id === 'taskModal') closeModal();
+      if (e.target.id === 'taskModal') closeTaskModal();
     });
 
     document.querySelectorAll('#prioQuickRow .prio-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         const val = chip.dataset.num;
         document.getElementById('priorityNumInput').value = val;
-        syncPriorityChips(val);
+        syncPriorityChips('prioQuickRow', val);
       });
     });
 
     document.getElementById('priorityNumInput').addEventListener('input', (e) => {
-      syncPriorityChips(e.target.value.trim());
+      syncPriorityChips('prioQuickRow', e.target.value.trim());
     });
-
-    // Block horizontal touch panning inside modal completely
-    const modalSheet = document.getElementById('modalSheet');
-    let modalStartX = 0;
-    let modalStartY = 0;
-    modalSheet.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        modalStartX = e.touches[0].clientX;
-        modalStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-    modalSheet.addEventListener('touchmove', (e) => {
-      if (e.touches.length !== 1) return;
-      const dx = Math.abs(e.touches[0].clientX - modalStartX);
-      const dy = Math.abs(e.touches[0].clientY - modalStartY);
-      if (dx > dy) {
-        e.preventDefault();
-      }
-    }, { passive: false });
 
     document.getElementById('taskForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1372,20 +1860,80 @@
         });
       }
       saveTasks();
-      closeModal();
+      closeTaskModal();
       renderAll();
     });
 
-    document.querySelectorAll('.sort-btn').forEach(btn => {
+    // Event Listeners - Company Modal
+    document.getElementById('openAddCompanyBtn').addEventListener('click', openAddCompanyModal);
+    document.getElementById('closeCompanyModalBtn').addEventListener('click', closeCompanyModal);
+    document.getElementById('companyModal').addEventListener('click', (e) => {
+      if (e.target.id === 'companyModal') closeCompanyModal();
+    });
+
+    document.querySelectorAll('#compPrioQuickRow .prio-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const val = chip.dataset.num;
+        document.getElementById('compPriorityInput').value = val;
+        syncPriorityChips('compPrioQuickRow', val);
+      });
+    });
+
+    document.getElementById('compPriorityInput').addEventListener('input', (e) => {
+      syncPriorityChips('compPrioQuickRow', e.target.value.trim());
+    });
+
+    document.getElementById('companyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editCompanyId').value;
+      const rawPrio = document.getElementById('compPriorityInput').value.trim();
+      const parsedPrio = rawPrio === '' ? null : Math.max(1, parseInt(rawPrio, 10) || 1);
+
+      const payload = {
+        name: document.getElementById('compNameInput').value.trim(),
+        stage: document.getElementById('compStageInput').value,
+        nextDate: document.getElementById('compNextDateInput').value,
+        priorityNum: parsedPrio,
+        industry: document.getElementById('compIndustryInput').value.trim(),
+        statusDetail: document.getElementById('compStatusDetailInput').value.trim()
+      };
+      if (!payload.name) return;
+
+      if (id) {
+        const idx = companies.findIndex(c => c.id === id);
+        if (idx !== -1) companies[idx] = { ...companies[idx], ...payload };
+      } else {
+        companies.unshift({
+          id: 'comp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          ...payload
+        });
+      }
+      saveCompanies();
+      closeCompanyModal();
+      renderAll();
+    });
+
+    // Sort & Filter Listeners
+    document.querySelectorAll('.sort-btn[data-sort]').forEach(btn => {
       btn.addEventListener('click', () => {
         currentSort = btn.dataset.sort;
-        document.querySelectorAll('.sort-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.sort-btn[data-sort]').forEach(b => b.classList.toggle('active', b === btn));
         renderAllTasks();
+      });
+    });
+
+    document.querySelectorAll('.sort-btn[data-csort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCompanySort = btn.dataset.csort;
+        document.querySelectorAll('.sort-btn[data-csort]').forEach(b => b.classList.toggle('active', b === btn));
+        renderCompanies();
       });
     });
 
     document.getElementById('searchInput').addEventListener('input', renderAllTasks);
     document.getElementById('categoryFilter').addEventListener('change', renderAllTasks);
+    document.getElementById('companySearchInput').addEventListener('input', renderCompanies);
+    document.getElementById('companyStageFilter').addEventListener('change', renderCompanies);
 
     document.getElementById('prevWeekBtn').addEventListener('click', () => {
       weekOffset--;
@@ -1409,7 +1957,7 @@
       });
     });
 
-    // Horizontal Swipe Gesture
+    // Horizontal Swipe Gesture (4 Tabs)
     const viewport = document.getElementById('pagesViewport');
     const track = document.getElementById('pagesTrack');
     let startX = 0;
@@ -1436,7 +1984,7 @@
       if (isHorizontal) {
         const width = viewport.offsetWidth;
         const baseOffset = -currentTab * width;
-        const clampedDx = (currentTab === 0 && dx > 0) || (currentTab === 2 && dx < 0) ? dx * 0.25 : dx;
+        const clampedDx = (currentTab === 0 && dx > 0) || (currentTab === 3 && dx < 0) ? dx * 0.25 : dx;
         track.style.transform = `translateX(${baseOffset + clampedDx}px)`;
       }
     }, { passive: true });
@@ -1448,7 +1996,7 @@
       const dx = endX - startX;
       const threshold = viewport.offsetWidth * 0.2;
 
-      if (dx < -threshold && currentTab < 2) {
+      if (dx < -threshold && currentTab < 3) {
         switchTab(currentTab + 1);
       } else if (dx > threshold && currentTab > 0) {
         switchTab(currentTab - 1);
@@ -1459,7 +2007,7 @@
     }, { passive: true });
 
     // Initialize
-    loadTasks();
+    loadData();
     renderAll();
   </script>
 </body>
