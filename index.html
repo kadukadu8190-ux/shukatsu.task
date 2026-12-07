@@ -476,10 +476,24 @@
 
     .summary-chip-box {
       background-color: var(--bg-subtle);
-      border: 1px solid var(--border-color);
+      border: 1.5px solid var(--border-color);
       border-radius: 10px;
       padding: 7px 4px;
       text-align: center;
+      cursor: pointer;
+      width: 100%;
+      font-family: inherit;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .summary-chip-box:active {
+      transform: scale(0.97);
+    }
+
+    .summary-chip-box.active {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
     }
 
     .summary-chip-label {
@@ -1061,6 +1075,8 @@
             <select class="select-control" id="companyStageFilter">
               <option value="ALL">すべての選考状況</option>
               <option value="ACTIVE_ONLY">進行中のみ（見送り・辞退を除く）</option>
+              <option value="INTERVIEW_PHASE">面接フェーズ（一次・二次・最終）</option>
+              <option value="ES_TEST_PHASE">ES・Webテ（提出済み・受検中）</option>
               <option value="興味あり・検討中">興味あり・検討中</option>
               <option value="説明会・イベント">説明会・イベント</option>
               <option value="ES提出済み・結果待ち">ES提出済み・結果待ち</option>
@@ -1551,6 +1567,16 @@
       }
     }
 
+    function toggleCompanyStageChip(filterVal) {
+      const selectEl = document.getElementById('companyStageFilter');
+      if (selectEl.value === filterVal) {
+        selectEl.value = 'ALL';
+      } else {
+        selectEl.value = filterVal;
+      }
+      renderCompanies();
+    }
+
     function renderCompanies() {
       const keyword = document.getElementById('companySearchInput').value.trim().toLowerCase();
       const stageFilter = document.getElementById('companyStageFilter').value;
@@ -1561,22 +1587,22 @@
       const offerCount = companies.filter(c => c.stage === '内々定').length;
 
       document.getElementById('companySummaryStrip').innerHTML = `
-        <div class="summary-chip-box">
+        <button type="button" class="summary-chip-box ${stageFilter === 'ACTIVE_ONLY' ? 'active' : ''}" onclick="toggleCompanyStageChip('ACTIVE_ONLY')">
           <span class="summary-chip-label">進行中</span>
           <span class="summary-chip-val">${totalActive}社</span>
-        </div>
-        <div class="summary-chip-box">
+        </button>
+        <button type="button" class="summary-chip-box ${stageFilter === 'INTERVIEW_PHASE' ? 'active' : ''}" onclick="toggleCompanyStageChip('INTERVIEW_PHASE')">
           <span class="summary-chip-label">面接フェーズ</span>
           <span class="summary-chip-val accent-red">${interviewCount}社</span>
-        </div>
-        <div class="summary-chip-box">
+        </button>
+        <button type="button" class="summary-chip-box ${stageFilter === 'ES_TEST_PHASE' ? 'active' : ''}" onclick="toggleCompanyStageChip('ES_TEST_PHASE')">
           <span class="summary-chip-label">ES・Webテ</span>
           <span class="summary-chip-val accent-blue">${esTestCount}社</span>
-        </div>
-        <div class="summary-chip-box">
+        </button>
+        <button type="button" class="summary-chip-box ${stageFilter === '内々定' ? 'active' : ''}" onclick="toggleCompanyStageChip('内々定')">
           <span class="summary-chip-label">内々定</span>
           <span class="summary-chip-val accent-green">${offerCount}社</span>
-        </div>
+        </button>
       `;
 
       const datalist = document.getElementById('companyDatalist');
@@ -1596,6 +1622,10 @@
 
       if (stageFilter === 'ACTIVE_ONLY') {
         list = list.filter(c => c.stage !== '見送り・辞退');
+      } else if (stageFilter === 'INTERVIEW_PHASE') {
+        list = list.filter(c => ['一次面接', '二次面接', '最終面接'].includes(c.stage));
+      } else if (stageFilter === 'ES_TEST_PHASE') {
+        list = list.filter(c => ['ES提出済み・結果待ち', 'WEBテスト受検中'].includes(c.stage));
       } else if (stageFilter !== 'ALL') {
         list = list.filter(c => c.stage === stageFilter);
       }
